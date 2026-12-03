@@ -19,7 +19,7 @@ Copyright is held by **Universidade Federal de Pelotas - UFPel**, not by the ind
 
 ## Requirements
 
-- Moodle 5.0 to 5.3 (range confirmed by real CI against the `MOODLE_500_STABLE`, `MOODLE_502_STABLE` and `MOODLE_503_STABLE` branches - see `version.php`'s `$plugin->supported` and `DECISIONS.md` D92, D95-D99; test against other versions before assuming compatibility).
+- Moodle 5.0 to 5.3 - minimum build 5.0.2+ (Build: 20250906), `2025041402.07` (range confirmed by real CI against the `MOODLE_500_STABLE`, `MOODLE_502_STABLE` and `MOODLE_503_STABLE` branches, plus a real install + PHPUnit run on that exact 5.0.2+ build - see `version.php`'s `$plugin->requires`/`$plugin->supported` and `DECISIONS.md` D92, D95-D99, D108; test against other versions before assuming compatibility).
 - PHP 8.3+ (Moodle 5.0+ core itself already requires this minimum).
 - No packaged third-party dependencies for installing the plugin itself (the Atkinson Hyperlegible, Lexend and OpenDyslexic fonts, and MediaPipe's WASM runtime, are all bundled locally - nothing is downloaded from a third-party CDN for those). Two real runtime exceptions: Face Navigation's face-tracking model (fetched live from Google's CDN, with SHA-256 integrity verification) and the browser's own native `SpeechRecognition` API used by Voice Commands (see "Voice Commands and speech recognition", further down in the Portuguese section, for the full disclosure).
 
@@ -81,7 +81,7 @@ Este plugin nasceu para preencher essa lacuna: uma camada de personalização de
 
 ## Requisitos
 
-- Moodle 5.0 ou superior, até 5.3 (faixa confirmada por CI real contra as branches `MOODLE_500_STABLE`, `MOODLE_502_STABLE` e `MOODLE_503_STABLE` - ver `version.php:$plugin->supported` e DECISIONS.md D92, D95-D99; testar contra outras versões antes de assumir compatibilidade).
+- Moodle 5.0 ou superior, até 5.3 - build mínimo 5.0.2+ (Build: 20250906), `2025041402.07` (faixa confirmada por CI real contra as branches `MOODLE_500_STABLE`, `MOODLE_502_STABLE` e `MOODLE_503_STABLE`, mais instalação real + PHPUnit nesse build 5.0.2+ exato - ver `version.php:$plugin->requires`/`$plugin->supported` e DECISIONS.md D92, D95-D99, D108; testar contra outras versões antes de assumir compatibilidade).
 - PHP 8.3+ (o core do próprio Moodle 5.0+ já exige essa versão mínima - ver `.github/workflows/ci.yml`).
 - Sem dependências externas empacotadas para a instalação do plugin em si (as fontes Atkinson Hyperlegible, Lexend e OpenDyslexic, e o WASM do MediaPipe, são empacotados localmente - nada disso é baixado de CDN de terceiro). Duas exceções reais em tempo de execução, ambas já detalhadas na seção "Por que usar" acima: o modelo de rastreamento facial da Navegação por Face (buscado ao vivo, com verificação de integridade) e a API nativa de reconhecimento de fala usada por Comandos por Voz.
 

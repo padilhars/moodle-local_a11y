@@ -28,7 +28,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'local_a11y';
-$plugin->version   = 2026110601;
+$plugin->version   = 2026120300;
 // D92: $plugin->requires lowered from 2025041500 to 2025041409 - the real
 // build number the MOODLE_500_STABLE branch actually reaches (confirmed
 // live by the CI run in D67). $plugin->supported below was widened back
@@ -56,7 +56,15 @@ $plugin->version   = 2026110601;
 // [500, 503] already covers every branch in between, including 501 (never
 // explicitly CI-tested, same as it already implicitly was in the prior
 // [500, 502] range).
-$plugin->requires  = 2025041409;
+// D108: $plugin->requires lowered from 2025041409 (the MOODLE_500_STABLE head
+// CI happened to test in D92) to 2025041402.07 = Moodle 5.0.2+ (Build:
+// 20250906), commit a2f7f13d7c7, at the user's request to support that
+// exact build. Evidence, not analogy: the plugin was installed into a real
+// 5.0.2+ (20250906) checkout - refused with the old value ("Dependencies
+// check failed for local_a11y"), installed with this one - and the full
+// PHPUnit suite passed there (see DECISIONS.md D108). Nothing in the plugin
+// uses a core API introduced after that build.
+$plugin->requires  = 2025041402.07;
 $plugin->supported = [500, 503];
 $plugin->maturity  = MATURITY_STABLE;
 $plugin->release   = '1.2.6';
