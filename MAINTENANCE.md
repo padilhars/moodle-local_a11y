@@ -54,9 +54,13 @@ aqui - o objetivo desta seção é orientar o que perguntar/procurar, não subst
 
 ## Compatibilidade com versões futuras do Moodle
 
-`version.php:$plugin->supported` hoje declara só `[502, 502]` (Moodle 5.2) - a única versão
-com suporte real, testado ao vivo (ver `DECISIONS.md` D2, D67). Isso **não é uma garantia de
-que versões futuras vão quebrar**, só o reflexo honesto de que nada além de 5.2 foi verificado.
+`version.php:$plugin->supported` hoje declara `[500, 503]` (Moodle 5.0 a 5.3), com
+`$plugin->requires = 2025041402.07` (build mínimo: Moodle 5.0.2+, Build 20250906) - a faixa
+com suporte real, testado ao vivo (CI contra `MOODLE_500_STABLE`/`MOODLE_502_STABLE`/
+`MOODLE_503_STABLE`, mais instalação + PHPUnit no build 5.0.2+ exato; ver `DECISIONS.md` D2,
+D67, D92, D95-D99, D108). Isso **não é uma garantia de que versões futuras vão quebrar**, só o
+reflexo honesto de que nada fora dessa faixa foi verificado. O mesmo vale para baixar
+`$plugin->requires`: só depois de instalar e testar de verdade no build mais antigo pretendido.
 
 Plano declarado (o que existia antes desta nota era nenhum plano - isto substitui a ausência,
 não um processo antigo mais elaborado):
