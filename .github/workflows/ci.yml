@@ -14,7 +14,13 @@ jobs:
       fail-fast: false
       matrix:
         # PHP 8.2 removido: o composer.json do próprio core do Moodle (5.0 e 5.2)
-        # já exige PHP >=8.3 - confirmado numa execução real do CI (D66).
+        # já exige PHP >=8.3 - confirmado numa execução real do CI (D66). Isso é
+        # só verdade para a HEAD das branches que este CI testa (que avança com
+        # o tempo); o build mínimo que $plugin->requires declara (5.0.2+, Build:
+        # 20250906) é um ponto bem mais antigo da mesma MOODLE_500_STABLE e só
+        # exige PHP 8.2+ - confirmado com PHPUnit real contra esse build exato.
+        # Ver DECISIONS.md D109. Não readicionar 8.2 aqui: voltaria a falhar
+        # pelo mesmo motivo do D66, já que este CI sempre testa a HEAD atual.
         php: ['8.3', '8.4']
         # MOODLE_500_STABLE readicionado (D92): version.php:$plugin->requires
         # foi baixado para o build real que essa branch alcança (D67) - esta
