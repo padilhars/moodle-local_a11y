@@ -4,6 +4,12 @@ All notable changes to `local_a11y` are documented here.
 
 ## [Unreleased]
 
+## [1.2.8] - 2026-12-03
+
+### Fixed
+
+- Corrected the documented PHP requirement in `README.md` (EN/PT) and the comment in `.github/workflows/ci.yml`: it claimed a flat "PHP 8.3+", assumed rather than checked. Real evidence from a live checkout of the plugin's own declared minimum build (Moodle 5.0.2+, Build: 20250906, `2025041402.07`) shows that build's own `admin/environment.xml`/`composer.json` require only PHP 8.2.0+, and the plugin's PHPUnit suite passes 64/64 under a real PHP 8.2.36 install against it. The "8.3+" number was real too, just for a different point: a later commit on the same `MOODLE_500_STABLE` branch (the HEAD this project's CI always tests) already raises that floor to 8.3 (see DECISIONS.md D66). No plugin code changed - the requirement always depended on the exact Moodle build, never on anything this plugin itself imposes. See DECISIONS.md D109.
+
 ## [1.2.7] - 2026-12-03
 
 ### Changed

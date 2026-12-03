@@ -28,7 +28,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'local_a11y';
-$plugin->version   = 2026120300;
+$plugin->version   = 2026120301;
 // D92: $plugin->requires lowered from 2025041500 to 2025041409 - the real
 // build number the MOODLE_500_STABLE branch actually reaches (confirmed
 // live by the CI run in D67). $plugin->supported below was widened back
@@ -64,7 +64,15 @@ $plugin->version   = 2026120300;
 // check failed for local_a11y"), installed with this one - and the full
 // PHPUnit suite passed there (see DECISIONS.md D108). Nothing in the plugin
 // uses a core API introduced after that build.
+// D109: no change to this value. The README/CI used to claim "PHP 8.3+" for
+// the plugin as a whole, which was never checked against this exact build's
+// own requirement - its admin/environment.xml/composer.json need only PHP
+// 8.2.0+, confirmed by a real PHPUnit run (64/64 green) under PHP 8.2.36.
+// The 8.3 figure was real too, just for a later point on the same
+// MOODLE_500_STABLE branch (D66) - this plugin never imposes a PHP floor of
+// its own, so $plugin->requires (a Moodle-version constraint, not a PHP one)
+// did not need to move.
 $plugin->requires  = 2025041402.07;
 $plugin->supported = [500, 503];
 $plugin->maturity  = MATURITY_STABLE;
-$plugin->release   = '1.2.7';
+$plugin->release   = '1.2.8';
