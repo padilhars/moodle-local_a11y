@@ -4,6 +4,8 @@ All notable changes to `local_a11y` are documented here.
 
 ## [Unreleased]
 
+## [1.2.7] - 2026-12-03
+
 ### Changed
 
 - `$plugin->requires` lowered from `2025041409` to `2025041402.07`, so the plugin now installs on Moodle 5.0.2+ (Build: 20250906). The old value was simply the `MOODLE_500_STABLE` head that CI happened to test in D92, not a real minimum, and it made any 5.0 site older than 5.0.9 refuse the plugin ("Dependencies check failed"). Verified on a real checkout of that exact build (commit `a2f7f13d7c7`): it refused the plugin with the old value; with the new one the plugin installs, PHPUnit passes 64/64, and the panel works in a real browser (FAB, stepper, persistence across reload, no JS errors). No plugin code changed. See DECISIONS.md D108.

@@ -67,4 +67,4 @@ $plugin->version   = 2026120300;
 $plugin->requires  = 2025041402.07;
 $plugin->supported = [500, 503];
 $plugin->maturity  = MATURITY_STABLE;
-$plugin->release   = '1.2.6';
+$plugin->release   = '1.2.7';
