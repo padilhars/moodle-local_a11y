@@ -206,6 +206,11 @@ let stream     = null;
 let landmarker = null;
 let animFrame  = null;
 let isRunning  = false;
+// stop() bumps `run`, so a start() still awaiting knows it was cancelled.
+let run        = 0;
+let starting   = false;
+let amdHidden  = 0;
+let savedDefine;
 let captureNext = false;
 let neutral    = null;
 let cursorPos  = {x: 0, y: 0};
@@ -349,12 +354,17 @@ const t = (key) => (cache && cache[key]) || '';
  * @return {Promise} Whatever `fn()` resolves/rejects to.
  */
 const withoutAmbientAmd = async(fn) => {
-    const savedDefine = window.define;
-    window.define = undefined;
+    // Counted: overlapping calls must not save the already-hidden `undefined`.
+    if (amdHidden++ === 0) {
+        savedDefine = window.define;
+        window.define = undefined;
+    }
     try {
         return await fn();
     } finally {
-        window.define = savedDefine;
+        if (--amdHidden === 0) {
+            window.define = savedDefine;
+        }
     }
 };
 
@@ -728,7 +738,9 @@ const renderActive = async() => {
         document.dispatchEvent(new CustomEvent('local_a11y/face-disable'));
     });
     body.appendChild(stopBtn);
-    hud.appendChild(body);
+    if (hud) {
+        hud.appendChild(body);
+    }
 };
 
 // ── Enter the live "active" state ───────────────────────────────────────────────
@@ -960,15 +972,23 @@ const detect = () => {
  * @return {Promise<void>}
  */
 export const start = async(cb) => {
-    if (hud) {
+    if (hud || starting) {
         return;
     }
+    starting = true;
+    const mine = ++run;
+    // True once stop() ran (or a newer start() began) while we were awaiting.
+    const cancelled = () => mine !== run;
 
     await preloadStrings();
+    if (cancelled()) {
+        return;
+    }
 
     if (!hasAcknowledgedPrivacyNotice()) {
         // eslint-disable-next-line no-alert
         if (!window.confirm(t('privacynotice'))) {
+            starting = false;
             if (cb && cb.declineActivation) {
                 cb.declineActivation();
             }
@@ -978,8 +998,17 @@ export const start = async(cb) => {
     }
 
     hud      = buildHud();
-    cursorEl = await buildCursor();
+    starting = false;
+    const cursor = await buildCursor();
+    if (cancelled()) {
+        cursor.remove();
+        return;
+    }
+    cursorEl = cursor;
     await renderLoading();
+    if (cancelled()) {
+        return;
+    }
 
     // Quality/performance audit finding, fixed (audit/03-qualidade-desempenho.md
     // section 2.1): this used to be a raw .then() chain with a Promise
@@ -1016,6 +1045,9 @@ export const start = async(cb) => {
         // WASM load corrupts RequireJS's queue, independent of anything else
         // Face Navigation does afterward. withoutAmbientAmd() (above) wraps
         // exactly these two calls - see its own docblock for the fix itself.
+        if (cancelled()) {
+            return;
+        }
         const vision = await withoutAmbientAmd(() => mp.FilesetResolver.forVisionTasks(MP_WASM));
         // D78, round 2: modelAssetBuffer instead of modelAssetPath - the
         // model is still fetched live from Google's own CDN (see
@@ -1027,16 +1059,29 @@ export const start = async(cb) => {
         // Achado 1 identified (there is no interception point exposed for
         // a URL-based load) simply by not using a URL-based load anymore.
         const modelBytes = await fetchVerifiedBytes(MP_MODEL, MP_MODEL_SHA256);
-        landmarker = await withoutAmbientAmd(() => mp.FaceLandmarker.createFromOptions(vision, {
+        if (cancelled()) {
+            return;
+        }
+        const model = await withoutAmbientAmd(() => mp.FaceLandmarker.createFromOptions(vision, {
             baseOptions: {modelAssetBuffer: new Uint8Array(modelBytes), delegate: 'GPU'},
             runningMode: 'VIDEO',
             numFaces: 1,
             outputFaceBlendshapes: true,
             outputFacialTransformationMatrixes: true,
         }));
-        stream = await navigator.mediaDevices.getUserMedia(
+        if (cancelled()) {
+            model.close();
+            return;
+        }
+        landmarker = model;
+        const media = await navigator.mediaDevices.getUserMedia(
             {video: {width: 640, height: 480, facingMode: 'user'}}
         );
+        if (cancelled()) {
+            media.getTracks().forEach((track) => track.stop());
+            return;
+        }
+        stream = media;
         const calib = loadCalibration();
         if (calib) {
             // Already calibrated before navigating: restore the saved
@@ -1051,7 +1096,9 @@ export const start = async(cb) => {
             renderCalibrating();
         }
     } catch (e) {
-        await renderError(mapErrorMessage(e));
+        if (!cancelled()) {
+            await renderError(mapErrorMessage(e));
+        }
     }
 };
 
@@ -1061,6 +1108,8 @@ export const start = async(cb) => {
  * @return {void}
  */
 export const stop = () => {
+    run++;
+    starting = false;
     isRunning = false;
     if (animFrame) {
         cancelAnimationFrame(animFrame);

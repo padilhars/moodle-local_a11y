@@ -76,8 +76,10 @@ class renderer extends \plugin_renderer_base {
         $jsonflags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
         $serversettings = $isloggedin ? json_encode($settings, $jsonflags) : 'null';
         $preferencename = json_encode(manager::PREFERENCE_NAME, $jsonflags);
-        $boolmap = json_encode(manager::get_boolean_class_map(), $jsonflags);
-        $steppermap = json_encode(manager::get_stepper_class_prefix_map(), $jsonflags);
+        // Only options the admin left enabled: localStorage and old preferences may still hold others.
+        $enabled = array_flip(config::enabled_features());
+        $boolmap = json_encode(array_intersect_key(manager::get_boolean_class_map(), $enabled), $jsonflags);
+        $steppermap = json_encode(array_intersect_key(manager::get_stepper_class_prefix_map(), $enabled), $jsonflags);
 
         $js = <<<JS
 (function() {

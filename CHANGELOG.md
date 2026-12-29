@@ -4,6 +4,13 @@ All notable changes to `local_a11y` are documented here.
 
 ## [Unreleased]
 
+### Fixed
+
+- Colour filters (invert, saturation, colour adjustment, blue light) are now applied on the document root. The sticky footer is no longer moved out of its form, so the grade report saves again while a filter is active.
+- The plugin's screen reader no longer cancels clicks or the Enter key on links, buttons and labels.
+- Turning Face Navigation, Screen Reader or Voice Commands off while it is still loading now really stops it (camera and microphone included).
+- Options disabled by the site administrator no longer take effect from a previously saved preference or a profile.
+
 ## [1.2.8] - 2026-12-03
 
 ### Fixed

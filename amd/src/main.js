@@ -320,6 +320,16 @@ const navigateTo = (path) => {
 };
 
 /**
+ * The settings that may take effect: an option the admin disabled has no
+ * panel row (so no entry in optionMeta) and is forced to its default here.
+ * The stored preference is left alone, so re-enabling brings it back.
+ *
+ * @return {Object}
+ */
+const effectiveSettings = () => Object.fromEntries(Object.entries(settings)
+    .map(([id, value]) => [id, id in optionMeta ? value : defaultOf(id)]));
+
+/**
  * Start/stop the "advanced" features that need a live JS overlay/listener
  * on top of (or, for pauseAnimations, in addition to) their body CSS class -
  * see classes/manager.php's get_boolean_class_map() docblock - to match the
@@ -328,24 +338,25 @@ const navigateTo = (path) => {
  * @return {void}
  */
 const syncAdvancedFeatures = () => {
-    ReadingGuide(Boolean(settings.readingGuide));
-    ReadingMask(Boolean(settings.readingMask));
-    Magnifier(Boolean(settings.magnifier));
-    ScreenReader(Boolean(settings.screenReader));
-    VirtualKeyboard(Boolean(settings.virtualKeyboard));
-    VoiceCommands(Boolean(settings.voiceCommands), voiceCallbacks);
-    Tooltips(Boolean(settings.tooltips));
-    FaceNavigation(Boolean(settings.faceNavigation), faceCallbacks);
-    PauseMedia(Boolean(settings.pauseAnimations));
-    SilenceMedia(Boolean(settings.silenceMedia));
-    BionicReading(Boolean(settings.bionicReading));
+    const active = effectiveSettings();
+    ReadingGuide(Boolean(active.readingGuide));
+    ReadingMask(Boolean(active.readingMask));
+    Magnifier(Boolean(active.magnifier));
+    ScreenReader(Boolean(active.screenReader));
+    VirtualKeyboard(Boolean(active.virtualKeyboard));
+    VoiceCommands(Boolean(active.voiceCommands), voiceCallbacks);
+    Tooltips(Boolean(active.tooltips));
+    FaceNavigation(Boolean(active.faceNavigation), faceCallbacks);
+    PauseMedia(Boolean(active.pauseAnimations));
+    SilenceMedia(Boolean(active.silenceMedia));
+    BionicReading(Boolean(active.bionicReading));
     // hideImages needs no JS module (D44) - display:none on a body-class
     // rule alone hides images/video fully, no reserved space to paint.
     // signLanguage's own reveal/hide is CSS-only (styles.css), same as
     // hideImages - but D57 added an actual open/close *action* on top of
     // that (a real click, not just a display toggle), which is why this
     // one still needs a module call here unlike hideImages.
-    VlibrasIntegration.sync(Boolean(settings.signLanguage));
+    VlibrasIntegration.sync(Boolean(active.signLanguage));
 };
 
 /**
@@ -358,7 +369,7 @@ const syncAdvancedFeatures = () => {
  *
  * @return {Boolean}
  */
-const isHideImagesForced = () => Number(settings.focusMode) === 3;
+const isHideImagesForced = () => Number(effectiveSettings().focusMode) === 3;
 
 /**
  * Render one option row, resolving the D52 hideImages/focusMode "forced"
@@ -382,7 +393,7 @@ const renderOptionRow = (id) => Panel.renderOption(
  * @return {Promise<void>}
  */
 const commit = async(onlyId = null) => {
-    Effects.apply(settings);
+    Effects.apply(effectiveSettings());
     syncAdvancedFeatures();
     if (onlyId) {
         // hideImages' displayed "forced" state depends on focusMode (D52),
@@ -671,98 +682,6 @@ export const init = async(loggedIn, collectStatsEnabled, sessionExists) => {
     }
     document.body.appendChild(panelEl);
 
-    // Moodle's own "sticky footer" pattern (theme_boost/sticky-footer,
-    // core/sticky-footer; used e.g. by the course content bulk-edit
-    // toolbar) parks a position:fixed element just below the viewport via
-    // a negative `bottom` offset until activated - the exact same "relies
-    // on staying *viewport*-fixed while parked off-screen" pattern that
-    // broke for Moodle's message-drawer before D31 stopped filtering
-    // #page-wrapper as a whole. Unlike the navbar/drawers, a .stickyfooter
-    // element renders *inside* #page's own content (course format
-    // templates), so activating Invert Colors/Color Adjustment/Saturation
-    // (which puts `filter` on #page - still needed there, for real page
-    // content) recomputes its "parked" bottom:-Npx against #page's own
-    // (much taller) box instead of the viewport, dropping it at some
-    // arbitrary point down the page instead of just off the bottom of the
-    // screen.
-    //
-    // An earlier version of this fix relocated .stickyfooter to be a
-    // direct <body> child *unconditionally*, on load, regardless of
-    // whether any filter was ever active - on the theory that it's
-    // already in the DOM before any 'core/stickyfooter_state_changed'
-    // event could fire, so waiting for that event to relocate reactively
-    // would be too late. That traded the (real, but narrow - only while a
-    // colour filter is active) positioning bug for a much bigger one:
-    // core_courseformat/local/content's whole click-handling model
-    // (amd/src/local/content/actions.js::stateReady()) delegates clicks
-    // via a single listener on '#page' itself (component.init('#page',
-    // ...), templates/local/content.mustache) and matches on
-    // [data-action] - exactly what the bulk-edit toolbar's own
-    // Availability/Duplicate/Move/Delete buttons are. Pulling
-    // .stickyfooter permanently out of #page meant clicks on those
-    // buttons could never bubble up to that delegated listener again -
-    // they'd still take native focus (hence the focus ring reported) but
-    // never actually fire, on *every* page with a sticky footer, with or
-    // without any a11y option active at all (confirmed by QA testing with
-    // literally nothing enabled). A real, worse bug traded for a narrower
-    // one.
-    //
-    // Fixed by only relocating while it's actually needed - a colour
-    // filter (Invert Colors/Color Adjustment/Saturation/colour-blindness) is active -
-    // and restoring .stickyfooter to its original DOM position (tracked
-    // per-element, since it's the *position*, not just "is it in #page",
-    // that #page's delegated listener needs) the moment none of those are
-    // active any more. In the common case (no colour filter running,
-    // which is most of the time - these aren't on-by-default) the sticky
-    // footer never moves at all, so #page's delegation is never broken in
-    // the first place.
-    const FILTER_CLASSES = [
-        'a11y-invert', 'a11y-saturation-1', 'a11y-saturation-2', 'a11y-saturation-3',
-        'a11y-color-1', 'a11y-color-2', 'a11y-color-3',
-    ];
-    /**
-     * @return {Boolean} True if any colour-filter body class (invert/saturation/colour-blind) is active.
-     */
-    const isColourFilterActive = () => FILTER_CLASSES.some((cls) => document.body.classList.contains(cls));
-    const stickyFooterOriginalPosition = new WeakMap();
-
-    /**
-     * Move every `.stickyfooter` to be a direct <body> child, recording its
-     * original parent/sibling first so restoreStickyFooters() can undo it.
-     *
-     * @return {void}
-     */
-    const relocateStickyFooters = () => {
-        document.querySelectorAll('.stickyfooter').forEach((el) => {
-            if (el.parentElement !== document.body) {
-                stickyFooterOriginalPosition.set(el, {parent: el.parentElement, nextSibling: el.nextSibling});
-                document.body.appendChild(el);
-            }
-        });
-    };
-    /**
-     * Undo relocateStickyFooters(): move every previously-relocated
-     * `.stickyfooter` back to its original position, if recorded.
-     *
-     * @return {void}
-     */
-    const restoreStickyFooters = () => {
-        document.querySelectorAll('.stickyfooter').forEach((el) => {
-            const original = stickyFooterOriginalPosition.get(el);
-            if (el.parentElement === document.body && original && document.body.contains(original.parent)) {
-                original.parent.insertBefore(el, original.nextSibling);
-                stickyFooterOriginalPosition.delete(el);
-            }
-        });
-    };
-    /**
-     * Relocate or restore `.stickyfooter` depending on whether a colour
-     * filter is currently active.
-     *
-     * @return {void}
-     */
-    const syncStickyFooterPosition = () => (isColourFilterActive() ? relocateStickyFooters() : restoreStickyFooters());
-
     // The FAB sits bottom:24px/right:24px by default - directly over
     // .stickyfooter's own bottom:0, right-aligned action buttons (it spans
     // the full viewport width) once Moodle shows one (theme_boost/
@@ -772,7 +691,7 @@ export const init = async(loggedIn, collectStatsEnabled, sessionExists) => {
     // feature clobbers the other's lift). Measured from the element
     // itself rather than theme's $stickyfooter-height so it stays correct
     // if a theme/page ever changes that height. Runs regardless of
-    // .stickyfooter's current DOM position (offsetHeight doesn't care).
+    // where the footer sits in the DOM.
     /**
      * @return {void}
      */
@@ -783,13 +702,12 @@ export const init = async(loggedIn, collectStatsEnabled, sessionExists) => {
     };
 
     /**
-     * Re-sync both the sticky footer's DOM position and the FAB's lift
+     * Re-sync the FAB's lift
      * amount to the current body classes. Safe to call any time.
      *
      * @return {void}
      */
     const syncStickyFooter = () => {
-        syncStickyFooterPosition();
         updateStickyFooterLift();
     };
     syncStickyFooter();
@@ -840,7 +758,7 @@ export const init = async(loggedIn, collectStatsEnabled, sessionExists) => {
     // already applied its best guess synchronously to avoid a flash, but
     // this is the authoritative value (e.g. after a guest->login migration)
     // and keeps the option rows' own state in sync with it.
-    Effects.apply(settings);
+    Effects.apply(effectiveSettings());
     syncAdvancedFeatures();
     // D96: contentWidth may already be active from a previous page load's
     // saved preference - this page's own drawer(s) start open-by-default on

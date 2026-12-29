@@ -34,6 +34,9 @@ import Templates from 'core/templates';
 const READABLE_SELECTOR = 'h1,h2,h3,h4,h5,h6,p,a,button,li,td,th,span,label,figcaption,[data-a11y-readable]';
 
 let pill = null;
+// stop() bumps `run`, so a start() still awaiting knows it was cancelled.
+let run = 0;
+let starting = false;
 let hovered = null;
 let onOver = null;
 let onClick = null;
@@ -147,21 +150,32 @@ const setHoverOutline = (el) => {
  * @return {Promise<void>}
  */
 export const start = async() => {
-    if (pill) {
+    if (pill || starting) {
         return;
     }
-    pill = await buildPill();
+    starting = true;
+    const mine = ++run;
+    const built = await buildPill();
+    if (mine !== run) {
+        // Turned off while loading: attach nothing.
+        built.remove();
+        return;
+    }
+    pill = built;
+    starting = false;
     await renderIdle();
+    if (mine !== run) {
+        return;
+    }
 
     onOver = (e) => setHoverOutline(findTarget(e));
 
+    // Read only: never cancel the click, or links, buttons and labels stop working.
     onClick = (e) => {
         const el = findTarget(e);
         if (!el) {
             return;
         }
-        e.preventDefault();
-        e.stopPropagation();
         const text = (el.innerText || el.textContent || '').trim();
         if (!text || !window.speechSynthesis) {
             return;
@@ -185,6 +199,8 @@ export const start = async() => {
  * @return {void}
  */
 export const stop = () => {
+    run++;
+    starting = false;
     if (!pill) {
         return;
     }

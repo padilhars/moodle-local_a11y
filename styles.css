@@ -185,25 +185,9 @@ Styleguide 2.
    `cursor` reset below is a defensive backstop for that (matching
    _design-reference/a11y-effects.css's own opt-out block).
 
-   D37 - Color & Contrast (Invert/Color Adjustment/Saturation/Contrast) is a
-   deliberate EXCEPTION, at the user's explicit request: those 4 options
-   now DO reach our own FAB/panel/overlay/reading-guide/reading-mask/
-   vk/sr-pill (every `.local-a11y-root` element), same as any Moodle page
-   region. `filter: none` is therefore no longer forced on `.local-a11y-root`
-   itself (further down, PAGE EFFECTS adds it to the same --a11y-filter-*
-   composition #page/.navbar/.drawer already use) - only kept on its
-   *descendants*, so nothing inside can independently pick up a stray
-   filter of its own; the visual effect of a parent's filter still reaches
-   every descendant automatically regardless (that's how `filter`
-   rendering works - no per-descendant rule is needed, exactly like #page
-   never needed one for its own contents either). This carries none of the
-   position:fixed containing-block risk D31/D33 were about: every
-   `.local-a11y-root` element here is a top-level sibling appended
-   straight to <body> (never nested inside another one), so none of them
-   ever becomes another one's containing block. Contrast's recolouring
-   works differently (design-token overrides, not `filter`) - see the
-   dedicated `.local-a11y-root` blocks inside each body.a11y-contrast-N
-   rule further down. */
+   Colour filters are applied on <html> (see "Invert / Saturation" below),
+   so they also reach this plugin's own UI. Contrast recolours it through
+   design-token overrides instead, in each body.a11y-contrast-N block. */
 
 /*
 FAB/panel opt-out from page-wide effects.
@@ -2517,33 +2501,13 @@ body.a11y-contrast-3 .local-a11y-root {
     --local-a11y-accent: #ff0 !important;
 }
 
-/* Invert / Saturation / Colour-blind Filters
-   D16 first combined these via
-   one shared `filter` on the single ancestor #page-wrapper (so the effect
-   would also reach the navbar/course-index drawer, which live outside
-   #page as #page-wrapper's other children) - but a `filter` other than
-   none turns its element into the containing block for position:fixed
-   descendants (CSS spec). #page-wrapper contains Moodle's own fixed-
-   position navbar and drawers *and* (via the before_footer_html_generation
-   hook, despite its name) our own FAB/panel deep inside #page - filtering
-   #page-wrapper broke fixed positioning for literally all of them: the
-   course-index drawer and navbar stopped tracking the viewport and
-   scrolled away with the page instead, and Moodle's message-drawer
-   (deliberately parked just past the right edge while closed, relying on
-   *viewport*-fixed positioning for that to never affect page scroll)
-   turned its parked position into real overflow, producing a spurious
-   horizontal scrollbar (D27 - patched over with overflow-x:hidden below,
-   kept as a defensive backstop but no longer the real fix).
-   D31 fixes this at the root two ways:
-   1. amd/src/main.js::init() now relocates the FAB/panel/overlay to be
-      direct children of <body> on load - never inside anything this
-      plugin (or Moodle core) filters, so their own position:fixed is
-      always resolved against the true viewport, permanently.
-   2. The filter is applied directly to #page, .navbar and .drawer
-      *independently* instead of to their shared ancestor #page-wrapper -
-      each keeps its own already-correct fixed positioning (nothing
-      *above* any of them is filtered), while their contents still get
-      inverted/saturated/colour-shifted exactly as before. */
+/* Invert / Saturation / Colour-blind / Blue Light Filters
+   Applied once, on the root element. Per the CSS spec a `filter` on the
+   document root does NOT create a containing block for position:fixed
+   descendants, so the navbar, drawers, modals, sticky footer and this
+   plugin's own UI all keep their positioning without any node being moved
+   (moving .stickyfooter took the grade report's Save button out of its
+   <form>). Never move this filter to <body> or to any other wrapper. */
 
 /*
 Invert Colours, Saturation, colour-blindness simulation and Blue Light
@@ -2551,218 +2515,44 @@ Filter effects.
 
 Styleguide 11.4.
 */
-body.a11y-invert #page,
-body.a11y-invert .navbar,
-body.a11y-invert .drawer,
-body.a11y-invert .local-a11y-root {
+html:has(> body.a11y-invert) {
     --a11y-filter-invert: invert(1) hue-rotate(180deg);
 }
-body.a11y-saturation-1 #page,
-body.a11y-saturation-1 .navbar,
-body.a11y-saturation-1 .drawer,
-body.a11y-saturation-1 .local-a11y-root {
+html:has(> body.a11y-saturation-1) {
     --a11y-filter-saturate: saturate(1.8);
 }
-body.a11y-saturation-2 #page,
-body.a11y-saturation-2 .navbar,
-body.a11y-saturation-2 .drawer,
-body.a11y-saturation-2 .local-a11y-root {
+html:has(> body.a11y-saturation-2) {
     --a11y-filter-saturate: saturate(0.4);
 }
-body.a11y-saturation-3 #page,
-body.a11y-saturation-3 .navbar,
-body.a11y-saturation-3 .drawer,
-body.a11y-saturation-3 .local-a11y-root {
+html:has(> body.a11y-saturation-3) {
     --a11y-filter-saturate: grayscale(1);
 }
-body.a11y-color-1 #page,
-body.a11y-color-1 .navbar,
-body.a11y-color-1 .drawer,
-body.a11y-color-1 .local-a11y-root {
+html:has(> body.a11y-color-1) {
     --a11y-filter-color: url(#local-a11y-protanopia);
 }
-body.a11y-color-2 #page,
-body.a11y-color-2 .navbar,
-body.a11y-color-2 .drawer,
-body.a11y-color-2 .local-a11y-root {
+html:has(> body.a11y-color-2) {
     --a11y-filter-color: url(#local-a11y-deuteranopia);
 }
-body.a11y-color-3 #page,
-body.a11y-color-3 .navbar,
-body.a11y-color-3 .drawer,
-body.a11y-color-3 .local-a11y-root {
+html:has(> body.a11y-color-3) {
     --a11y-filter-color: url(#local-a11y-tritanopia);
 }
-/* D40: Blue Light Filter (warm/amber tint) joins the same composition, as a
-   4th independent term - it does NOT interact with Contrast (recolours via
-   design-token overrides on specific elements, not `filter` - see D37's
-   "Contrast" half), so no ordering question exists there; visually,
-   whatever colour Contrast already painted still gets warmed by this
-   filter afterwards, same as any other #page content - expected, not a
-   conflict. It DOES interact with Invert Colors/Color Adjustment/Saturation
-   (all `filter`-based, same composition): deliberately placed LAST in the
-   chain below so the amber tint is always the final transform applied to
-   the already-inverted/desaturated/colour-simulated pixels, mirroring how
-   OS-level night-light/blue-light tools apply their warmth as the very
-   last stage before the screen regardless of whatever the app underneath
-   is rendering - putting it first instead would let a later invert()
-   partially cancel the warm shift, defeating the point of the option. */
-body.a11y-bluelight-1 #page,
-body.a11y-bluelight-1 .navbar,
-body.a11y-bluelight-1 .drawer,
-body.a11y-bluelight-1 .local-a11y-root {
+/* Blue Light Filter is deliberately last in the chain below, so its amber
+   tint is applied on top of any invert/saturation/colour transform. */
+html:has(> body.a11y-bluelight-1) {
     --a11y-filter-bluelight: sepia(0.25) saturate(1.1) brightness(0.98);
 }
-body.a11y-bluelight-2 #page,
-body.a11y-bluelight-2 .navbar,
-body.a11y-bluelight-2 .drawer,
-body.a11y-bluelight-2 .local-a11y-root {
+html:has(> body.a11y-bluelight-2) {
     --a11y-filter-bluelight: sepia(0.45) saturate(1.15) brightness(0.95);
 }
-body.a11y-bluelight-3 #page,
-body.a11y-bluelight-3 .navbar,
-body.a11y-bluelight-3 .drawer,
-body.a11y-bluelight-3 .local-a11y-root {
+html:has(> body.a11y-bluelight-3) {
     --a11y-filter-bluelight: sepia(0.65) saturate(1.2) brightness(0.9);
 }
-/* D37: .local-a11y-root joins this composition too (see the PANEL OPT-OUT
-   comment above) - every element carrying that class (FAB, panel,
-   overlay, reading-guide/mask, vk, sr-pill, tooltip bubble) is a
-   top-level <body> child with no position:fixed descendants of its own,
-   so giving each its own `filter` here is exactly as safe as #page/
-   .navbar/.drawer already are, with none of the containing-block risk a
-   shared ancestor (or <body> itself) would carry. */
-#page,
-.navbar,
-.drawer,
-.local-a11y-root {
+html {
     filter:
         var(--a11y-filter-invert,)
         var(--a11y-filter-saturate,)
         var(--a11y-filter-color,)
         var(--a11y-filter-bluelight,);
-}
-/* Defensive backstop kept from D27 even though per-element filtering (D31)
-   fixes the actual cause of the horizontal-scroll bug (see above) - cheap
-   insurance in case some other still-fixed element we haven't found yet
-   reacts the same way. */
-body.a11y-invert,
-body.a11y-saturation-1,
-body.a11y-saturation-2,
-body.a11y-saturation-3,
-body.a11y-color-1,
-body.a11y-color-2,
-body.a11y-color-3,
-body.a11y-bluelight-1,
-body.a11y-bluelight-2,
-body.a11y-bluelight-3 {
-    overflow-x: hidden;
-}
-
-/* D33: #page's own background-color is transparent by default (it relies
-   on <body>'s opaque white showing through - invisible in the unfiltered
-   state, since both are the same white). But `filter` only processes what
-   #page itself actually *paints*: any part of its box left transparent
-   (e.g. the side gutters outside the centred `.limitedwidth` content
-   column, or a short page whose content doesn't fill the viewport) has
-   nothing for the filter to invert/desaturate, so <body>'s white bleeds
-   through completely unfiltered - a stark unmodified-white patch on an
-   otherwise inverted/desaturated page. Giving #page an explicit opaque
-   white background *only* while one of these classes is active closes
-   that gap: it's still <body>'s same default white (no visible change
-   when unfiltered), but now it's #page's own paint, inside the box that
-   `filter` actually processes, so it inverts/desaturates correctly too.
-   Deliberately scoped to #page alone (not <body> itself, and not
-   #page-wrapper, neither of which receive `filter`) - it carries no
-   position:fixed containing-block risk at all, so it can't regress the
-   FAB/panel/navbar/drawer/sticky-footer fixes above. */
-body.a11y-invert #page,
-body.a11y-saturation-1 #page,
-body.a11y-saturation-2 #page,
-body.a11y-saturation-3 #page,
-body.a11y-color-1 #page,
-body.a11y-color-2 #page,
-body.a11y-color-3 #page,
-body.a11y-bluelight-1 #page,
-body.a11y-bluelight-2 #page,
-body.a11y-bluelight-3 #page {
-    background-color: #fff;
-}
-
-/* D95/D96: #page's own margin-left (reserved by the theme for the
-   primary-rail drawer even while it's closed, confirmed live at 285px on
-   this Boost build) sits *outside* #page's own box - the fix just above
-   (an opaque background painted *inside* #page) cannot reach it, since
-   margins are never painted by the element that owns them. That strip is
-   actually <body>'s own background bleeding through #page-wrapper (itself
-   transparent). Not using `filter` here (same containing-block risk
-   already documented above for #page-wrapper) - a flat, hardcoded
-   end-state colour on #page-wrapper itself avoids that risk entirely:
-   #page-wrapper has no `filter` of its own and never did, so none of the
-   position:fixed descendants inside it (navbar/drawers) get a new
-   containing block.
-
-   D95 originally scoped this to Invert Colors alone, on the assumption
-   that Saturation/Color Adjustment/Blue Light Filter "don't invert brightness,
-   so the strip stays close enough to white... never reported as broken" -
-   wrong for Blue Light Filter specifically, reported by the user right
-   after: its sepia/saturate/brightness combination visibly warms white
-   (confirmed live, sampled via a filtered 2D canvas rather than guessed -
-   canvas and CSS `filter` share the same underlying implementation in
-   Chromium - level 1/2/3 on #fff come out rgb(249,249,245)/
-   rgb(242,242,234)/rgb(229,229,218), each measurably different from pure
-   white), so the unfiltered strip reads as a visible seam against the
-   rest of the warmed page. Saturation (saturate()/grayscale()) and Color
-   Adjustment (the 3 colour-blindness SVG matrices) were re-checked the same
-   way and do stay at pure/near-pure white from #fff, matching the
-   original assumption for those two specifically - not extended here. */
-body.a11y-invert #page-wrapper {
-    background-color: #000;
-}
-body.a11y-bluelight-1 #page-wrapper {
-    background-color: #f9f9f5;
-}
-body.a11y-bluelight-2 #page-wrapper {
-    background-color: #f2f2ea;
-}
-body.a11y-bluelight-3 #page-wrapper {
-    background-color: #e5e5da;
-}
-/* D100: Saturation/Color Adjustment reported with the same seam, after all -
-   "D95 originally scoped this to Invert Colors alone... Saturation
-   (saturate()/grayscale()) and Color Adjustment (the 3 colour-blindness SVG
-   matrices) were re-checked the same way and do stay at pure/near-pure
-   white from #fff... not extended here" above was only half the story.
-   Re-measured live (canvas 2D sampling, same technique, `ctx.filter =
-   'saturate(1.8)'` / `'grayscale(1)'` / `'url(#local-a11y-protanopia)'`
-   etc. against a #fff fill): all 6 variants still confirm exactly
-   rgb(255,255,255) in, rgb(255,255,255) out - the filter math was never
-   the problem. What D95/D96 never actually measured is what <body>'s own
-   background-color *is* on this install: `getComputedStyle(document.body)
-   .backgroundColor` is rgb(248, 249, 250) (#f8f9fa, Bootstrap's
-   --bs-body-bg default), not pure white. At baseline (no option active)
-   this is invisible - #page has no background-color of its own, so
-   #f8f9fa bleeds through it and #page-wrapper's margin alike, uniformly.
-   But D33's #page { background-color: #fff; } (needed so these filters
-   have something opaque of their own to process - see D33's comment
-   above) only applies #page itself, forcing it to pure white while
-   #page-wrapper's gap still shows <body>'s real #f8f9fa untouched - a
-   mismatch that exists independently of what the filter does to white,
-   simply because #fff != #f8f9fa. Invert Colors/Blue Light Filter never
-   showed this because their #page-wrapper fixes above *replace* the gap
-   colour outright (black / the warmed tones) rather than relying on it
-   matching <body>'s real colour by coincidence. Fix: same pattern, flat
-   #fff on #page-wrapper - since these 6 filters provably leave #fff
-   unchanged, a flat #fff here exactly matches what #page itself renders,
-   closing the seam without touching <body> or any `filter`/containing-
-   block risk. */
-body.a11y-saturation-1 #page-wrapper,
-body.a11y-saturation-2 #page-wrapper,
-body.a11y-saturation-3 #page-wrapper,
-body.a11y-color-1 #page-wrapper,
-body.a11y-color-2 #page-wrapper,
-body.a11y-color-3 #page-wrapper {
-    background-color: #fff;
 }
 
 /* Big Cursors */

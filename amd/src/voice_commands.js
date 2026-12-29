@@ -37,6 +37,9 @@ import Templates from 'core/templates';
 
 let recognition = null;
 let pill = null;
+// stop() bumps `run`, so a start() still awaiting knows it was cancelled.
+let run = 0;
+let starting = false;
 let listeningLabel = '';
 let callbacks = {};
 
@@ -263,19 +266,30 @@ const dispatch = (phrase) => {
  * @return {Promise<void>}
  */
 export const start = async(cb) => {
-    if (recognition) {
+    if (recognition || pill || starting) {
         return;
     }
     callbacks = cb || {};
+    starting = true;
+    const mine = ++run;
 
     const Ctor = getSpeechRecognitionCtor();
     if (!Ctor) {
-        pill = await buildPill(await getString('vc_notsupported', 'local_a11y'));
+        const warning = await buildPill(await getString('vc_notsupported', 'local_a11y'));
+        if (mine !== run) {
+            warning.remove();
+            return;
+        }
+        pill = warning;
+        starting = false;
         return;
     }
 
     if (!hasAcknowledgedPrivacyNotice()) {
         const notice = await getString('vc_privacynotice', 'local_a11y');
+        if (mine !== run) {
+            return;
+        }
         // window.confirm(): a native, zero-dependency, always-available
         // blocking dialog - the right tool for a one-time consent gate that
         // must never silently proceed if declined. Not shown again once
@@ -287,6 +301,7 @@ export const start = async(cb) => {
         // without adding a new dependency for a one-time gate.
         // eslint-disable-next-line no-alert
         if (!window.confirm(notice)) {
+            starting = false;
             if (callbacks.declineActivation) {
                 callbacks.declineActivation();
             }
@@ -296,7 +311,14 @@ export const start = async(cb) => {
     }
 
     listeningLabel = await getString('vc_listening', 'local_a11y');
-    pill = await buildPill(listeningLabel);
+    const built = await buildPill(listeningLabel);
+    if (mine !== run) {
+        // Turned off while loading: never open the microphone.
+        built.remove();
+        return;
+    }
+    pill = built;
+    starting = false;
 
     recognition = new Ctor();
     recognition.continuous = true;
@@ -340,6 +362,8 @@ export const start = async(cb) => {
  * @return {void}
  */
 export const stop = () => {
+    run++;
+    starting = false;
     if (feedbackTimer) {
         clearTimeout(feedbackTimer);
         feedbackTimer = null;
