@@ -125,4 +125,13 @@ final class config_test extends \advanced_testcase {
 
         $this->assertEmpty(\core\notification::fetch());
     }
+
+    public function test_enabled_features_distinguishes_none_from_never_saved(): void {
+        $this->resetAfterTest();
+        unset_config('enabledfeatures', 'local_a11y');
+        $this->assertNotEmpty(config::enabled_features());
+
+        set_config('enabledfeatures', '', 'local_a11y');
+        $this->assertSame([], config::enabled_features());
+    }
 }

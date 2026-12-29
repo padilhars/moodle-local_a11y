@@ -441,6 +441,10 @@ const registerEventListeners = () => {
             }
             return;
         }
+        // Reading (or selecting) the help text must not switch the option.
+        if (e.target.closest('[data-region="help-block"]')) {
+            return;
+        }
         const option = e.target.closest('[data-region="option"]');
         if (option) {
             const id = option.dataset.optionId;
@@ -485,6 +489,10 @@ const registerEventListeners = () => {
 
     panel.addEventListener('keydown', (e) => {
         if (e.key !== 'Enter' && e.key !== ' ') {
+            return;
+        }
+        // The "?" button and its help text handle their own keys.
+        if (e.target.closest('[data-action="toggle-help"], [data-region="help-block"]')) {
             return;
         }
         const option = e.target.closest('[data-region="option"]');

@@ -10,6 +10,12 @@ All notable changes to `local_a11y` are documented here.
 - The plugin's screen reader no longer cancels clicks or the Enter key on links, buttons and labels.
 - Turning Face Navigation, Screen Reader or Voice Commands off while it is still loading now really stops it (camera and microphone included).
 - Options disabled by the site administrator no longer take effect from a previously saved preference or a profile.
+- Pressing Enter or Space on the "?" help button opens the help instead of switching the option; clicking the help text no longer switches it either.
+- A failed read of the user preference no longer clears the applied settings or overwrites the saved ones.
+- Unticking every option in the admin settings now disables them all (it used to enable them all again).
+- "Highlight Buttons" keeps a distinct keyboard focus indicator.
+- High contrast: icons on the yellow accent are now black.
+- "Pause Animations" stops autoplaying videos only; a video the user starts now plays.
 
 ## [1.2.8] - 2026-12-03
 

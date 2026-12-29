@@ -1709,6 +1709,11 @@ body.a11y-highlight-buttons .drawer-right [role="button"] {
     outline-offset: 2px !important;
     box-shadow: 0 0 0 1px white inset !important;
 }
+/* The outline above would otherwise be identical with and without keyboard focus. */
+body.a11y-highlight-buttons :is(#page, .navbar, .drawer-left, .drawer-right) :is(button, .btn, [role="button"]):focus-visible {
+    outline: 3px dashed #000 !important;
+    box-shadow: 0 0 0 6px #fff, 0 0 0 9px #000 !important;
+}
 
 /* Text Size / Line Height / Spacing
    Text size/line-height/spacing below all also reach .navbar and the two
@@ -2499,6 +2504,11 @@ body.a11y-contrast-3 .local-a11y-root {
     --a11y-text-tertiary: #fff;
     --a11y-accent-soft: #3a3a00;
     --local-a11y-accent: #ff0 !important;
+}
+/* White glyphs on the yellow accent are 1.07:1. */
+body.a11y-contrast-3 .local-a11y-fab,
+body.a11y-contrast-3 .local-a11y-root .local-a11y-option--active .local-a11y-option__icon {
+    color: #000;
 }
 
 /* Invert / Saturation / Colour-blind / Blue Light Filters

@@ -85,6 +85,7 @@ class renderer extends \plugin_renderer_base {
 (function() {
     try {
         var settings = {$serversettings};
+        window.localA11yServerSettings = settings;
         if (!settings) {
             var raw = window.localStorage ? window.localStorage.getItem({$preferencename}) : null;
             settings = raw ? JSON.parse(raw) : null;

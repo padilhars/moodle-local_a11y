@@ -166,9 +166,15 @@ export const start = () => {
     pauseAllVideos();
     freezeAllGifs();
     playHandler = (e) => {
-        if (e.target.tagName === 'VIDEO' && e.target.closest('#page')) {
-            pauseVideo(e.target);
+        if (e.target.tagName !== 'VIDEO' || !e.target.closest('#page')) {
+            return;
         }
+        // Only stop autoplay: a play the user just asked for (click or key) goes through.
+        if (navigator.userActivation && navigator.userActivation.isActive) {
+            delete e.target.dataset.a11yPausedByPlugin;
+            return;
+        }
+        pauseVideo(e.target);
     };
     document.addEventListener('play', playHandler, true);
 };

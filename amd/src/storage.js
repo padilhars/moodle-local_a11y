@@ -189,7 +189,9 @@ export const getSettings = async(isLoggedIn) => {
     try {
         stored = await getUserPreference(PREFERENCE_NAME);
     } catch (e) {
-        stored = null;
+        // A failed read is not "no preference": never migrate or save over it. Fall back
+        // to the values the server rendered into this page (renderer::render_nofouc_script()).
+        return sanitize(window.localA11yServerSettings || null);
     }
 
     // Security audit finding, fixed: local_a11y_settings is stored with no

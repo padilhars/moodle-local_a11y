@@ -170,11 +170,12 @@ class config {
      * @return string[] Option ids enabled by the site admin (default: all).
      */
     public static function enabled_features(): array {
-        $raw = (string) (get_config('local_a11y', 'enabledfeatures') ?? '');
-        if ($raw === '') {
+        $raw = get_config('local_a11y', 'enabledfeatures');
+        if ($raw === false) {
+            // Never saved: everything is on. A saved empty string means the admin unticked all.
             return array_keys(manager::get_default_settings());
         }
-        return explode(',', $raw);
+        return $raw === '' ? [] : explode(',', $raw);
     }
 
     /**
