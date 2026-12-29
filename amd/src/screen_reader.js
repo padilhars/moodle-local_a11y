@@ -66,6 +66,10 @@ const buildPill = async() => {
  * @return {Promise<void>}
  */
 const renderIdle = async() => {
+    // Speech "end" events arrive after the reader has been switched off.
+    if (!pill) {
+        return;
+    }
     const body = pill.querySelector('[data-region="body"]');
     body.innerHTML = '';
     const hint = document.createElement('span');

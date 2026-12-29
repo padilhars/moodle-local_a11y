@@ -13,6 +13,14 @@ All notable changes to `local_a11y` are documented here.
 - Typography, highlights and dark contrast now reach dialogues, popovers and menus; dark levels fixed for tables, muted text and alerts.
 - A warning appears under options that cancel or distort each other.
 - "Pause Animations" also covers menus, dialogues, later content and SVG animations, and its help says what it does not cover.
+- One Escape closes one thing; the "?" help button is 24x24.
+- Text size scales as a percentage of the browser's own font size; line, letter and word spacing reach every text element, footer included.
+- Reading guide and mask follow touch and keyboard focus, not only the mouse.
+- Big cursor keeps a hand over clickable things and an I-beam over text fields, leaves resize cursors alone and works over the panel.
+- Sign Language is shown at the top of the panel when integrated; option search ignores accents and looks in descriptions, help and category names.
+- Virtual Keyboard types into the Moodle text editor.
+- Copying a page with Bionic Reading no longer duplicates words.
+- Floating pills stack and stay above the virtual keyboard; rapid clicks no longer leave stale labels or save out of order.
 - Colour filters (invert, saturation, colour adjustment, blue light) are now applied on the document root. The sticky footer is no longer moved out of its form, so the grade report saves again while a filter is active.
 - The plugin's screen reader no longer cancels clicks or the Enter key on links, buttons and labels.
 - Turning Face Navigation, Screen Reader or Voice Commands off while it is still loading now really stops it (camera and microphone included).

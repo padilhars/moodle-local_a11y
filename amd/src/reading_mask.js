@@ -32,9 +32,10 @@ const STRIPE_HEIGHT = 110;
 let top = null;
 let bottom = null;
 let onMove = null;
+let onFocus = null;
 
 /**
- * Start following the mouse. Idempotent.
+ * Start following the pointer (mouse, pen or finger) and keyboard focus. Idempotent.
  *
  * @return {void}
  */
@@ -49,13 +50,23 @@ export const start = () => {
     document.body.appendChild(top);
     document.body.appendChild(bottom);
 
-    onMove = (e) => {
-        const h = window.innerHeight;
-        const y = e.clientY;
+    const follow = (y) => {
         top.style.height = Math.max(0, y - (STRIPE_HEIGHT / 2)) + 'px';
-        bottom.style.height = Math.max(0, h - y - (STRIPE_HEIGHT / 2)) + 'px';
+        bottom.style.height = Math.max(0, window.innerHeight - y - (STRIPE_HEIGHT / 2)) + 'px';
     };
-    window.addEventListener('mousemove', onMove);
+    // TouchEvents too: the browser cancels pointer events as soon as a finger starts scrolling.
+    onMove = (e) => follow(e.touches ? e.touches[0].clientY : e.clientY);
+    // Keyboard and switch users have no pointer: go to what they focus.
+    onFocus = (e) => {
+        if (e.target.closest && !e.target.closest('.local-a11y-root')) {
+            const rect = e.target.getBoundingClientRect();
+            follow(rect.top + Math.min(rect.height, STRIPE_HEIGHT) / 2);
+        }
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerdown', onMove);
+    window.addEventListener('touchmove', onMove, {passive: true});
+    document.addEventListener('focusin', onFocus);
 };
 
 /**
@@ -67,7 +78,11 @@ export const stop = () => {
     if (!top) {
         return;
     }
-    window.removeEventListener('mousemove', onMove);
+    window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('pointerdown', onMove);
+    window.removeEventListener('touchmove', onMove);
+    document.removeEventListener('focusin', onFocus);
+    onFocus = null;
     top.remove();
     bottom.remove();
     top = null;

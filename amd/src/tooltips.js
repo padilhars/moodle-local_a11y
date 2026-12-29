@@ -216,7 +216,9 @@ const handleScroll = () => {
  * @return {void}
  */
 const handleKeydown = (e) => {
-    if (e.key === 'Escape') {
+    // One Escape, one thing: an open tooltip takes it (this listener runs first, in capture).
+    if (e.key === 'Escape' && bubble) {
+        e.preventDefault();
         hide();
     }
 };
@@ -236,7 +238,7 @@ export const start = () => {
     document.addEventListener('focusin', handleEnter);
     document.addEventListener('focusout', handleLeave);
     window.addEventListener('scroll', handleScroll, true);
-    document.addEventListener('keydown', handleKeydown);
+    document.addEventListener('keydown', handleKeydown, true);
 };
 
 /**
@@ -254,7 +256,7 @@ export const stop = () => {
     document.removeEventListener('focusin', handleEnter);
     document.removeEventListener('focusout', handleLeave);
     window.removeEventListener('scroll', handleScroll, true);
-    document.removeEventListener('keydown', handleKeydown);
+    document.removeEventListener('keydown', handleKeydown, true);
     hide();
 };
 

@@ -196,7 +196,6 @@ Styleguide 3.
 */
 .local-a11y-root * {
     filter: none !important;
-    cursor: auto !important;
 }
 .local-a11y-root {
     cursor: auto !important;
@@ -1017,8 +1016,8 @@ Styleguide 5.6.
 }
 /* Help toggle button "?" */
 .local-a11y-help-btn {
-    width: 20px;
-    height: 20px;
+    width: 24px;
+    height: 24px;
     border-radius: 50%;
     border: 1.5px solid var(--a11y-border-strong);
     background: transparent;
@@ -1792,16 +1791,16 @@ body.a11y-highlight-buttons :is(#page, .navbar, .drawer-left, .drawer-right) :is
    wouldn't cover for text that was never given a `rem` size to begin
    with. */
 html:has(body.a11y-text-size-1) {
-    font-size: 17px;
+    font-size: 106.25% !important;
 }
 html:has(body.a11y-text-size-2) {
-    font-size: 19px;
+    font-size: 118.75% !important;
 }
 html:has(body.a11y-text-size-3) {
-    font-size: 22px;
+    font-size: 137.5% !important;
 }
 html:has(body.a11y-text-size-4) {
-    font-size: 26px;
+    font-size: 162.5% !important;
 }
 
 /*
@@ -1814,208 +1813,95 @@ body.a11y-text-size-1 .navbar,
 body.a11y-text-size-1 :is(.modal-dialog, .popover, .dropdown-menu),
 body.a11y-text-size-1 .drawer-left,
 body.a11y-text-size-1 .drawer-right {
-    font-size: 17px !important;
+    font-size: 1rem !important;
 }
 body.a11y-text-size-2 #page,
 body.a11y-text-size-2 .navbar,
 body.a11y-text-size-2 :is(.modal-dialog, .popover, .dropdown-menu),
 body.a11y-text-size-2 .drawer-left,
 body.a11y-text-size-2 .drawer-right {
-    font-size: 19px !important;
+    font-size: 1rem !important;
 }
 body.a11y-text-size-3 #page,
 body.a11y-text-size-3 .navbar,
 body.a11y-text-size-3 :is(.modal-dialog, .popover, .dropdown-menu),
 body.a11y-text-size-3 .drawer-left,
 body.a11y-text-size-3 .drawer-right {
-    font-size: 22px !important;
+    font-size: 1rem !important;
 }
 body.a11y-text-size-4 #page,
 body.a11y-text-size-4 .navbar,
 body.a11y-text-size-4 :is(.modal-dialog, .popover, .dropdown-menu),
 body.a11y-text-size-4 .drawer-left,
 body.a11y-text-size-4 .drawer-right {
-    font-size: 26px !important;
-}
-body.a11y-text-size-1 #page h1 {
-    font-size: 32px !important;
-}
-body.a11y-text-size-2 #page h1 {
-    font-size: 36px !important;
-}
-body.a11y-text-size-3 #page h1 {
-    font-size: 40px !important;
-}
-body.a11y-text-size-4 #page h1 {
-    font-size: 48px !important;
+    font-size: 1rem !important;
 }
 
-body.a11y-line-height-1 #page,
-body.a11y-line-height-1 #page *:not(.local-a11y-root, .local-a11y-root *),
-body.a11y-line-height-1 .navbar,
-body.a11y-line-height-1 .navbar *,
-body.a11y-line-height-1 :is(.modal-dialog, .popover, .dropdown-menu),
-body.a11y-line-height-1 .drawer-left,
-body.a11y-line-height-1 :is(.modal-dialog, .popover, .dropdown-menu) *,
-body.a11y-line-height-1 .drawer-left *,
-body.a11y-line-height-1 .drawer-right,
-body.a11y-line-height-1 .drawer-right * {
+/* Every text element: themes set their own spacing on many of them, so inheritance is not enough. */
+body.a11y-line-height-1 :is(#page, .navbar, .drawer-left, .drawer-right,
+footer#page-footer, .modal-dialog, .popover, .dropdown-menu),
+body.a11y-line-height-1 :is(#page, .navbar, .drawer-left, .drawer-right,
+footer#page-footer, .modal-dialog, .popover, .dropdown-menu)
+*:not(.local-a11y-root, .local-a11y-root *, .icon, .fa, [class*="fa-"]) {
     line-height: 1.5 !important;
 }
-body.a11y-line-height-2 #page,
-body.a11y-line-height-2 #page *:not(.local-a11y-root, .local-a11y-root *),
-body.a11y-line-height-2 .navbar,
-body.a11y-line-height-2 .navbar *,
-body.a11y-line-height-2 :is(.modal-dialog, .popover, .dropdown-menu),
-body.a11y-line-height-2 .drawer-left,
-body.a11y-line-height-2 :is(.modal-dialog, .popover, .dropdown-menu) *,
-body.a11y-line-height-2 .drawer-left *,
-body.a11y-line-height-2 .drawer-right,
-body.a11y-line-height-2 .drawer-right * {
+body.a11y-line-height-2 :is(#page, .navbar, .drawer-left, .drawer-right,
+footer#page-footer, .modal-dialog, .popover, .dropdown-menu),
+body.a11y-line-height-2 :is(#page, .navbar, .drawer-left, .drawer-right,
+footer#page-footer, .modal-dialog, .popover, .dropdown-menu)
+*:not(.local-a11y-root, .local-a11y-root *, .icon, .fa, [class*="fa-"]) {
     line-height: 1.8 !important;
 }
-body.a11y-line-height-3 #page,
-body.a11y-line-height-3 #page *:not(.local-a11y-root, .local-a11y-root *),
-body.a11y-line-height-3 .navbar,
-body.a11y-line-height-3 .navbar *,
-body.a11y-line-height-3 :is(.modal-dialog, .popover, .dropdown-menu),
-body.a11y-line-height-3 .drawer-left,
-body.a11y-line-height-3 :is(.modal-dialog, .popover, .dropdown-menu) *,
-body.a11y-line-height-3 .drawer-left *,
-body.a11y-line-height-3 .drawer-right,
-body.a11y-line-height-3 .drawer-right * {
+body.a11y-line-height-3 :is(#page, .navbar, .drawer-left, .drawer-right,
+footer#page-footer, .modal-dialog, .popover, .dropdown-menu),
+body.a11y-line-height-3 :is(#page, .navbar, .drawer-left, .drawer-right,
+footer#page-footer, .modal-dialog, .popover, .dropdown-menu)
+*:not(.local-a11y-root, .local-a11y-root *, .icon, .fa, [class*="fa-"]) {
     line-height: 2.2 !important;
 }
-
-body.a11y-text-spacing-1 #page,
-body.a11y-text-spacing-1 #page p:not(.local-a11y-root, .local-a11y-root *),
-body.a11y-text-spacing-1 #page span:not(.local-a11y-root, .local-a11y-root *),
-body.a11y-text-spacing-1 #page h1,
-body.a11y-text-spacing-1 #page h2,
-body.a11y-text-spacing-1 #page h3,
-body.a11y-text-spacing-1 .navbar,
-body.a11y-text-spacing-1 .navbar p,
-body.a11y-text-spacing-1 .navbar span,
-body.a11y-text-spacing-1 :is(.modal-dialog, .popover, .dropdown-menu),
-body.a11y-text-spacing-1 .drawer-left,
-body.a11y-text-spacing-1 :is(.modal-dialog, .popover, .dropdown-menu) p,
-body.a11y-text-spacing-1 .drawer-left p,
-body.a11y-text-spacing-1 :is(.modal-dialog, .popover, .dropdown-menu) span,
-body.a11y-text-spacing-1 .drawer-left span,
-body.a11y-text-spacing-1 .drawer-right,
-body.a11y-text-spacing-1 .drawer-right p,
-body.a11y-text-spacing-1 .drawer-right span {
+body.a11y-text-spacing-1 :is(#page, .navbar, .drawer-left, .drawer-right,
+footer#page-footer, .modal-dialog, .popover, .dropdown-menu),
+body.a11y-text-spacing-1 :is(#page, .navbar, .drawer-left, .drawer-right,
+footer#page-footer, .modal-dialog, .popover, .dropdown-menu)
+*:not(.local-a11y-root, .local-a11y-root *, .icon, .fa, [class*="fa-"]) {
     letter-spacing: 0.05em !important;
     word-spacing: 0.1em !important;
 }
-body.a11y-text-spacing-2 #page,
-body.a11y-text-spacing-2 #page p:not(.local-a11y-root, .local-a11y-root *),
-body.a11y-text-spacing-2 #page span:not(.local-a11y-root, .local-a11y-root *),
-body.a11y-text-spacing-2 #page h1,
-body.a11y-text-spacing-2 #page h2,
-body.a11y-text-spacing-2 #page h3,
-body.a11y-text-spacing-2 .navbar,
-body.a11y-text-spacing-2 .navbar p,
-body.a11y-text-spacing-2 .navbar span,
-body.a11y-text-spacing-2 :is(.modal-dialog, .popover, .dropdown-menu),
-body.a11y-text-spacing-2 .drawer-left,
-body.a11y-text-spacing-2 :is(.modal-dialog, .popover, .dropdown-menu) p,
-body.a11y-text-spacing-2 .drawer-left p,
-body.a11y-text-spacing-2 :is(.modal-dialog, .popover, .dropdown-menu) span,
-body.a11y-text-spacing-2 .drawer-left span,
-body.a11y-text-spacing-2 .drawer-right,
-body.a11y-text-spacing-2 .drawer-right p,
-body.a11y-text-spacing-2 .drawer-right span {
+body.a11y-text-spacing-2 :is(#page, .navbar, .drawer-left, .drawer-right,
+footer#page-footer, .modal-dialog, .popover, .dropdown-menu),
+body.a11y-text-spacing-2 :is(#page, .navbar, .drawer-left, .drawer-right,
+footer#page-footer, .modal-dialog, .popover, .dropdown-menu)
+*:not(.local-a11y-root, .local-a11y-root *, .icon, .fa, [class*="fa-"]) {
     letter-spacing: 0.1em !important;
     word-spacing: 0.2em !important;
 }
-body.a11y-text-spacing-3 #page,
-body.a11y-text-spacing-3 #page p:not(.local-a11y-root, .local-a11y-root *),
-body.a11y-text-spacing-3 #page span:not(.local-a11y-root, .local-a11y-root *),
-body.a11y-text-spacing-3 #page h1,
-body.a11y-text-spacing-3 #page h2,
-body.a11y-text-spacing-3 #page h3,
-body.a11y-text-spacing-3 .navbar,
-body.a11y-text-spacing-3 .navbar p,
-body.a11y-text-spacing-3 .navbar span,
-body.a11y-text-spacing-3 :is(.modal-dialog, .popover, .dropdown-menu),
-body.a11y-text-spacing-3 .drawer-left,
-body.a11y-text-spacing-3 :is(.modal-dialog, .popover, .dropdown-menu) p,
-body.a11y-text-spacing-3 .drawer-left p,
-body.a11y-text-spacing-3 :is(.modal-dialog, .popover, .dropdown-menu) span,
-body.a11y-text-spacing-3 .drawer-left span,
-body.a11y-text-spacing-3 .drawer-right,
-body.a11y-text-spacing-3 .drawer-right p,
-body.a11y-text-spacing-3 .drawer-right span {
+body.a11y-text-spacing-3 :is(#page, .navbar, .drawer-left, .drawer-right,
+footer#page-footer, .modal-dialog, .popover, .dropdown-menu),
+body.a11y-text-spacing-3 :is(#page, .navbar, .drawer-left, .drawer-right,
+footer#page-footer, .modal-dialog, .popover, .dropdown-menu)
+*:not(.local-a11y-root, .local-a11y-root *, .icon, .fa, [class*="fa-"]) {
     letter-spacing: 0.18em !important;
     word-spacing: 0.35em !important;
 }
-
-/* Word Spacing - independent of Text Spacing above (word-spacing only, no
-   letter-spacing); same selector shape, same 3 numeric steps (0.1/0.2/0.35em)
-   as Text Spacing's own word-spacing component, so the two feel consistent
-   if a user tries both. word-spacing is already one of the 6 inherited
-   properties sealed on .local-a11y-root (see the PANEL/FAB design-token
-   block near the top of this file, D26/D30) - no extra opt-out rule needed
-   here. */
-body.a11y-word-spacing-1 #page,
-body.a11y-word-spacing-1 #page p:not(.local-a11y-root, .local-a11y-root *),
-body.a11y-word-spacing-1 #page span:not(.local-a11y-root, .local-a11y-root *),
-body.a11y-word-spacing-1 #page h1,
-body.a11y-word-spacing-1 #page h2,
-body.a11y-word-spacing-1 #page h3,
-body.a11y-word-spacing-1 .navbar,
-body.a11y-word-spacing-1 .navbar p,
-body.a11y-word-spacing-1 .navbar span,
-body.a11y-word-spacing-1 :is(.modal-dialog, .popover, .dropdown-menu),
-body.a11y-word-spacing-1 .drawer-left,
-body.a11y-word-spacing-1 :is(.modal-dialog, .popover, .dropdown-menu) p,
-body.a11y-word-spacing-1 .drawer-left p,
-body.a11y-word-spacing-1 :is(.modal-dialog, .popover, .dropdown-menu) span,
-body.a11y-word-spacing-1 .drawer-left span,
-body.a11y-word-spacing-1 .drawer-right,
-body.a11y-word-spacing-1 .drawer-right p,
-body.a11y-word-spacing-1 .drawer-right span {
+body.a11y-word-spacing-1 :is(#page, .navbar, .drawer-left, .drawer-right,
+footer#page-footer, .modal-dialog, .popover, .dropdown-menu),
+body.a11y-word-spacing-1 :is(#page, .navbar, .drawer-left, .drawer-right,
+footer#page-footer, .modal-dialog, .popover, .dropdown-menu)
+*:not(.local-a11y-root, .local-a11y-root *, .icon, .fa, [class*="fa-"]) {
     word-spacing: 0.1em !important;
 }
-body.a11y-word-spacing-2 #page,
-body.a11y-word-spacing-2 #page p:not(.local-a11y-root, .local-a11y-root *),
-body.a11y-word-spacing-2 #page span:not(.local-a11y-root, .local-a11y-root *),
-body.a11y-word-spacing-2 #page h1,
-body.a11y-word-spacing-2 #page h2,
-body.a11y-word-spacing-2 #page h3,
-body.a11y-word-spacing-2 .navbar,
-body.a11y-word-spacing-2 .navbar p,
-body.a11y-word-spacing-2 .navbar span,
-body.a11y-word-spacing-2 :is(.modal-dialog, .popover, .dropdown-menu),
-body.a11y-word-spacing-2 .drawer-left,
-body.a11y-word-spacing-2 :is(.modal-dialog, .popover, .dropdown-menu) p,
-body.a11y-word-spacing-2 .drawer-left p,
-body.a11y-word-spacing-2 :is(.modal-dialog, .popover, .dropdown-menu) span,
-body.a11y-word-spacing-2 .drawer-left span,
-body.a11y-word-spacing-2 .drawer-right,
-body.a11y-word-spacing-2 .drawer-right p,
-body.a11y-word-spacing-2 .drawer-right span {
+body.a11y-word-spacing-2 :is(#page, .navbar, .drawer-left, .drawer-right,
+footer#page-footer, .modal-dialog, .popover, .dropdown-menu),
+body.a11y-word-spacing-2 :is(#page, .navbar, .drawer-left, .drawer-right,
+footer#page-footer, .modal-dialog, .popover, .dropdown-menu)
+*:not(.local-a11y-root, .local-a11y-root *, .icon, .fa, [class*="fa-"]) {
     word-spacing: 0.2em !important;
 }
-body.a11y-word-spacing-3 #page,
-body.a11y-word-spacing-3 #page p:not(.local-a11y-root, .local-a11y-root *),
-body.a11y-word-spacing-3 #page span:not(.local-a11y-root, .local-a11y-root *),
-body.a11y-word-spacing-3 #page h1,
-body.a11y-word-spacing-3 #page h2,
-body.a11y-word-spacing-3 #page h3,
-body.a11y-word-spacing-3 .navbar,
-body.a11y-word-spacing-3 .navbar p,
-body.a11y-word-spacing-3 .navbar span,
-body.a11y-word-spacing-3 :is(.modal-dialog, .popover, .dropdown-menu),
-body.a11y-word-spacing-3 .drawer-left,
-body.a11y-word-spacing-3 :is(.modal-dialog, .popover, .dropdown-menu) p,
-body.a11y-word-spacing-3 .drawer-left p,
-body.a11y-word-spacing-3 :is(.modal-dialog, .popover, .dropdown-menu) span,
-body.a11y-word-spacing-3 .drawer-left span,
-body.a11y-word-spacing-3 .drawer-right,
-body.a11y-word-spacing-3 .drawer-right p,
-body.a11y-word-spacing-3 .drawer-right span {
+body.a11y-word-spacing-3 :is(#page, .navbar, .drawer-left, .drawer-right,
+footer#page-footer, .modal-dialog, .popover, .dropdown-menu),
+body.a11y-word-spacing-3 :is(#page, .navbar, .drawer-left, .drawer-right,
+footer#page-footer, .modal-dialog, .popover, .dropdown-menu)
+*:not(.local-a11y-root, .local-a11y-root *, .icon, .fa, [class*="fa-"]) {
     word-spacing: 0.35em !important;
 }
 
@@ -2167,6 +2053,8 @@ Bionic Reading effect (bold word-prefix + screen-reader-safe original text).
 Styleguide 10.7.
 */
 .local-a11y-br-original {
+    /* Not selectable, so copying the page does not paste every word twice. */
+    user-select: none !important;
     position: absolute !important;
     width: 1px !important;
     height: 1px !important;
@@ -2684,41 +2572,37 @@ html {
 /* Big Cursors */
 
 /*
-Big cursor replacements.
+Big cursor replacements: arrow, hand over what can be clicked, I-beam over text fields.
+Resize, move and not-allowed cursors keep the system shape. Reaches the plugin's own UI too.
 
 Styleguide 11.5.
 */
-body.a11y-cursor-1 #page,
-body.a11y-cursor-1 #page *,
-body.a11y-cursor-1 .navbar,
-body.a11y-cursor-1 .navbar *,
-body.a11y-cursor-1 :is(.modal-dialog, .popover, .dropdown-menu),
-body.a11y-cursor-1 .drawer-left,
-body.a11y-cursor-1 :is(.modal-dialog, .popover, .dropdown-menu) *,
-body.a11y-cursor-1 .drawer-left *,
-body.a11y-cursor-1 .drawer-right,
-body.a11y-cursor-1 .drawer-right * {
-    /* stylelint-disable-next-line function-url-scheme-disallowed-list --
-       inline data: URI is deliberate here: a tiny (few-hundred-byte) custom
-       cursor SVG, avoiding a separate HTTP request/file for something this
-       small, with zero external network dependency (matches this plugin's
-       own "no runtime third-party requests" design - see README). */
-    cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 24 24' fill='%23000' stroke='%23fff' stroke-width='1.5'><path d='M4 4 l7.07 17 l2.51 -7.39 l7.39 -2.51 z'/></svg>") 4 4, auto !important;
+/* stylelint-disable function-url-scheme-disallowed-list -- inline data: URIs, no extra request. */
+body.a11y-cursor-1 {
+    --a11y-cur-arrow: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 24 24' fill='%23000' stroke='%23fff' stroke-width='1.5'><path d='M4 4 l7.07 17 l2.51 -7.39 l7.39 -2.51 z'/></svg>") 8 8, auto;
+    --a11y-cur-hand: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 24 24' fill='%23000' stroke='%23fff' stroke-width='1.5'><path d='M9 2.5a1.5 1.5 0 0 1 3 0V10l6.2 1.3a2 2 0 0 1 1.6 2.3L19 21.5h-8.5L5 14.5c-1-1.5 1-3 2.3-1.8L9 14.5z'/></svg>") 20 4, pointer;
+    --a11y-cur-text: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 24 24' fill='%23000' stroke='%23fff' stroke-width='1.5'><path d='M7 3h4l1 1l1-1h4v3h-3.5v12H17v3h-4l-1-1l-1 1H7v-3h3.5V6H7z'/></svg>") 24 24, text;
 }
-body.a11y-cursor-2 #page,
-body.a11y-cursor-2 #page *,
-body.a11y-cursor-2 .navbar,
-body.a11y-cursor-2 .navbar *,
-body.a11y-cursor-2 :is(.modal-dialog, .popover, .dropdown-menu),
-body.a11y-cursor-2 .drawer-left,
-body.a11y-cursor-2 :is(.modal-dialog, .popover, .dropdown-menu) *,
-body.a11y-cursor-2 .drawer-left *,
-body.a11y-cursor-2 .drawer-right,
-body.a11y-cursor-2 .drawer-right * {
-    /* stylelint-disable-next-line function-url-scheme-disallowed-list --
-       see the a11y-cursor-1 rule just above: same deliberate inline data:
-       URI, same reasoning. */
-    cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 24 24' fill='%23fff' stroke='%23000' stroke-width='1.5'><path d='M4 4 l7.07 17 l2.51 -7.39 l7.39 -2.51 z'/></svg>") 4 4, auto !important;
+/* stylelint-enable function-url-scheme-disallowed-list */
+/* stylelint-disable function-url-scheme-disallowed-list -- inline data: URIs, no extra request. */
+body.a11y-cursor-2 {
+    --a11y-cur-arrow: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 24 24' fill='%23000' stroke='%23fff' stroke-width='1.5'><path d='M4 4 l7.07 17 l2.51 -7.39 l7.39 -2.51 z'/></svg>") 8 8, auto;
+    --a11y-cur-hand: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 24 24' fill='%23000' stroke='%23fff' stroke-width='1.5'><path d='M9 2.5a1.5 1.5 0 0 1 3 0V10l6.2 1.3a2 2 0 0 1 1.6 2.3L19 21.5h-8.5L5 14.5c-1-1.5 1-3 2.3-1.8L9 14.5z'/></svg>") 20 4, pointer;
+    --a11y-cur-text: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 24 24' fill='%23000' stroke='%23fff' stroke-width='1.5'><path d='M7 3h4l1 1l1-1h4v3h-3.5v12H17v3h-4l-1-1l-1 1H7v-3h3.5V6H7z'/></svg>") 24 24, text;
+}
+/* stylelint-enable function-url-scheme-disallowed-list */
+body:is(.a11y-cursor-1, .a11y-cursor-2),
+body:is(.a11y-cursor-1, .a11y-cursor-2) *:not([class*="resize"], [draggable="true"], :disabled) {
+    cursor: var(--a11y-cur-arrow) !important;
+}
+body:is(.a11y-cursor-1, .a11y-cursor-2) :is(a[href], button, [role="button"], label[for], summary, select,
+input[type="checkbox"], input[type="radio"], input[type="submit"], input[type="button"], .local-a11y-option):not(:disabled),
+body:is(.a11y-cursor-1, .a11y-cursor-2) :is(a[href], button, [role="button"], .local-a11y-option) *:not(:disabled) {
+    cursor: var(--a11y-cur-hand) !important;
+}
+body:is(.a11y-cursor-1, .a11y-cursor-2) :is(textarea, [contenteditable="true"],
+input:not([type="checkbox"], [type="radio"], [type="submit"], [type="button"], [type="range"], [type="file"])):not(:disabled) {
+    cursor: var(--a11y-cur-text) !important;
 }
 
 /* Focus Mode - D52: converted from a toggle into a 3-level stepper (see
@@ -3057,4 +2941,20 @@ body.a11y-hide-images :is(#page, .navbar, .drawer-left, .drawer-right) :is(a, bu
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+}
+
+/* Floating pieces do not sit on top of each other: pills stack, and everything clears the keyboard. */
+.local-a11y-sr-pill ~ .local-a11y-sr-pill {
+    bottom: 96px;
+}
+body:has(> .local-a11y-vk) .local-a11y-sr-pill,
+body:has(> .local-a11y-vk) .local-a11y-face-hud {
+    bottom: calc(var(--local-a11y-vk-h, 248px) + 12px) !important;
+}
+body:has(> .local-a11y-vk) .local-a11y-sr-pill ~ .local-a11y-sr-pill {
+    bottom: calc(var(--local-a11y-vk-h, 248px) + 84px) !important;
+}
+body:has(> .local-a11y-vk) :is(.local-a11y-panel--bottom-right, .local-a11y-panel--bottom-left):not(.local-a11y-panel--drawer) {
+    bottom: calc(var(--local-a11y-vk-h, 248px) + 8px);
+    max-height: calc(100vh - var(--local-a11y-vk-h, 248px) - 16px);
 }

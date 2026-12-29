@@ -216,6 +216,8 @@ export const getSettings = async(isLoggedIn) => {
  * @param {Boolean} isLoggedIn True for a real (non-guest) logged-in user.
  * @return {Promise} Resolves once the preference/localStorage write completes.
  */
+let pendingWrite = Promise.resolve();
+
 export const saveSettings = async(settings, isLoggedIn) => {
     if (!isLoggedIn) {
         writeLocalStorage(settings);
@@ -231,7 +233,10 @@ export const saveSettings = async(settings, isLoggedIn) => {
     // "never let a storage/JSON error break the page" principle the rest
     // of this module already follows.
     try {
-        await setUserPreference(PREFERENCE_NAME, JSON.stringify(settings));
+        // One write at a time, in click order: parallel requests can land out of order.
+        const value = JSON.stringify(settings);
+        pendingWrite = pendingWrite.catch(() => undefined).then(() => setUserPreference(PREFERENCE_NAME, value));
+        await pendingWrite;
     } catch (e) {
         // Ignore - see comment above.
     }

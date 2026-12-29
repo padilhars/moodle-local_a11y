@@ -391,6 +391,11 @@ export const start = () => {
 
     onKeyDown = (e) => {
         if (e.key === 'Escape') {
+            // Something else already used this Escape (panel, tooltip, or an open Moodle dialogue).
+            if (e.defaultPrevented || document.querySelector('.modal.show')) {
+                return;
+            }
+            e.preventDefault();
             // Ask main.js to flip the panel switch off too (settings/
             // storage/UI all stay in sync) - same self-disable pattern
             // amd/src/face_navigation.js uses for its own "Stop" button.

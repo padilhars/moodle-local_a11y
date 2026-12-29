@@ -29,9 +29,10 @@
 
 let el = null;
 let onMove = null;
+let onFocus = null;
 
 /**
- * Start following the mouse. Idempotent.
+ * Start following the pointer (mouse, pen or finger) and keyboard focus. Idempotent.
  *
  * @return {void}
  */
@@ -43,10 +44,22 @@ export const start = () => {
     el.className = 'local-a11y-root local-a11y-reading-guide';
     document.body.appendChild(el);
 
-    onMove = (e) => {
-        el.style.transform = `translateY(${e.clientY - 1.5}px)`;
+    const follow = (y) => {
+        el.style.transform = `translateY(${y - 1.5}px)`;
     };
-    window.addEventListener('mousemove', onMove);
+    // TouchEvents too: the browser cancels pointer events as soon as a finger starts scrolling.
+    onMove = (e) => follow(e.touches ? e.touches[0].clientY : e.clientY);
+    // Keyboard and switch users have no pointer: go to what they focus.
+    onFocus = (e) => {
+        if (e.target.closest && !e.target.closest('.local-a11y-root')) {
+            const rect = e.target.getBoundingClientRect();
+            follow(rect.bottom);
+        }
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerdown', onMove);
+    window.addEventListener('touchmove', onMove, {passive: true});
+    document.addEventListener('focusin', onFocus);
 };
 
 /**
@@ -58,10 +71,14 @@ export const stop = () => {
     if (!el) {
         return;
     }
-    window.removeEventListener('mousemove', onMove);
+    window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('pointerdown', onMove);
+    window.removeEventListener('touchmove', onMove);
+    document.removeEventListener('focusin', onFocus);
     el.remove();
     el = null;
     onMove = null;
+    onFocus = null;
 };
 
 /**

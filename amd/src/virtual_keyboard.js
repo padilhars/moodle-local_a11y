@@ -49,6 +49,7 @@ let container = null;
 let target = null;
 let shift = false;
 let onFocusIn = null;
+let onBlur = null;
 let onModalShown = null;
 
 /**
@@ -90,8 +91,13 @@ const editField = (el, text, refocus) => {
         return;
     }
     if (el.isContentEditable) {
+        // The element may live in an editor iframe (TinyMCE): use its own document.
+        const key = document.activeElement;
         el.focus();
-        document.execCommand(text === null ? 'delete' : 'insertText', false, text);
+        el.ownerDocument.execCommand(text === null ? 'delete' : 'insertText', false, text);
+        if (!refocus && key) {
+            key.focus();
+        }
         return;
     }
     // Email and number fields expose no caret (null) and reject setting one.
@@ -332,6 +338,16 @@ export const start = async() => {
         }
     };
     document.addEventListener('focusin', onFocusIn, true);
+    // Focus moving into an iframe never reaches focusin above; the window loses focus instead.
+    onBlur = () => setTimeout(() => {
+        const frame = document.activeElement;
+        const body = frame && frame.tagName === 'IFRAME' && frame.contentDocument && frame.contentDocument.body;
+        if (body && body.isContentEditable) {
+            target = body;
+            renderStatus();
+        }
+    });
+    window.addEventListener('blur', onBlur);
 
     onModalShown = raiseAboveModal;
     document.addEventListener('core/modal:shown', onModalShown);
@@ -347,6 +363,10 @@ export const start = async() => {
         container.setAttribute('aria-label', groupName);
         await renderKeys();
     }
+    if (container) {
+        // The floating pills and the panel move up by this much (styles.css).
+        document.documentElement.style.setProperty('--local-a11y-vk-h', `${container.offsetHeight}px`);
+    }
 };
 
 /**
@@ -359,6 +379,8 @@ export const stop = () => {
         return;
     }
     document.removeEventListener('focusin', onFocusIn, true);
+    window.removeEventListener('blur', onBlur);
+    document.documentElement.style.removeProperty('--local-a11y-vk-h');
     document.removeEventListener('core/modal:shown', onModalShown);
     onModalShown = null;
     FabLift.setLift('vk', 0);

@@ -225,7 +225,11 @@ const renderOption = async(id, value, defaultValue, forced = false, unsupported 
     row.dataset.value = String(value);
     const labelEl = row.querySelector('[data-region="stepper-label"]');
     if (labelEl) {
-        labelEl.textContent = await getString(`${row.dataset.levelprefix}${value}`, 'local_a11y');
+        const label = await getString(`${row.dataset.levelprefix}${value}`, 'local_a11y');
+        if (row.dataset.value !== String(value)) {
+            return; // A newer click won while the string was loading.
+        }
+        labelEl.textContent = label;
         // Switches announce their own state; a level change needs saying out loud.
         if (changed && !panel.hidden) {
             announce(`${row.querySelector('.local-a11y-option__label').textContent}: ${labelEl.textContent}`);
@@ -326,6 +330,12 @@ const renderActiveProfile = (id) => {
 };
 
 /**
+ * @param {String} text Any text.
+ * @return {String} Lower case without accents, so "leitura" finds "Leitúra" and vice versa.
+ */
+const fold = (text) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+
+/**
  * Say something to screen reader users through the panel's single live region.
  *
  * @param {String} text The message.
@@ -397,8 +407,22 @@ const renderConflicts = async(warnings) => {
  * @return {void}
  */
 const filterOptions = (query) => {
-    const q = query.trim().toLowerCase();
-    const isSearching = q.length > 0;
+    const words = fold(query).split(/\s+/).filter(Boolean);
+    const isSearching = words.length > 0;
+    // Every typed word must appear in the name, description, help text or category.
+    const matches = (row, category) => {
+        const help = panel.querySelector(`[data-region="help-block"][data-option-id="${row.dataset.optionId}"]`);
+        const text = fold([
+            row.querySelector('.local-a11y-option__text').textContent,
+            help ? help.textContent : '',
+            category ? category.querySelector('.local-a11y-category__label').textContent : '',
+        ].join(' '));
+        return words.every((word) => text.includes(word));
+    };
+    // Rows promoted above the categories (sign language).
+    panel.querySelectorAll('[data-region="categories"] > [data-region="option"]').forEach((row) => {
+        row.hidden = isSearching && !matches(row, null);
+    });
 
     const profilesSection = panel.querySelector('[data-region="profiles-section"]');
     if (profilesSection) {
@@ -412,9 +436,7 @@ const filterOptions = (query) => {
         let anyVisible = false;
 
         category.querySelectorAll('[data-region="option"]').forEach((row) => {
-            const label = row.querySelector('.local-a11y-option__label');
-            const text = label ? label.textContent.toLowerCase() : '';
-            const match = !isSearching || text.includes(q);
+            const match = !isSearching || matches(row, category);
             row.hidden = !match;
             if (match) {
                 anyVisible = true;
@@ -647,6 +669,12 @@ export const init = (fabEl, panelEl, overlayEl, callbacks = {}) => {
     live.className = 'local-a11y-live';
     live.setAttribute('role', 'status');
     panel.appendChild(live);
+    // Deaf users should not have to hunt through categories for sign language: show it first.
+    const signing = panel.querySelector('[data-region="option"][data-option-id="signLanguage"]');
+    const categories = panel.querySelector('[data-region="categories"]');
+    if (signing && categories) {
+        categories.prepend(signing);
+    }
     registerEventListeners();
 };
 
