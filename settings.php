@@ -295,7 +295,7 @@ if ($hassiteconfig) {
         'local_a11y/highlightbuttonscolor',
         new lang_string('settings_highlightbuttonscolor', 'local_a11y'),
         new lang_string('settings_highlightbuttonscolor_desc', 'local_a11y'),
-        '#f97316'
+        '#c2410c'
     );
     $highlightbuttons->set_updatedcallback('local_a11y_check_highlightbuttonscolor_contrast');
     $settings->add($highlightbuttons);
@@ -304,7 +304,7 @@ if ($hassiteconfig) {
         'local_a11y/readingguidecolor',
         new lang_string('settings_readingguidecolor', 'local_a11y'),
         new lang_string('settings_readingguidecolor_desc', 'local_a11y'),
-        '#3b82f6'
+        '#1d4ed8'
     );
     $readingguide->set_updatedcallback('local_a11y_check_readingguidecolor_contrast');
     $settings->add($readingguide);

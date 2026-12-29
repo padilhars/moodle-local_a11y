@@ -36,6 +36,8 @@ let panel = null;
 let overlay = null;
 let lastFocused = null;
 let cb = {};
+let live = null;
+let searchTimer = null;
 
 /**
  * Below this breakpoint the panel is always drawer-style, regardless of the
@@ -219,10 +221,15 @@ const renderOption = async(id, value, defaultValue, forced = false, unsupported 
     }
 
     // Stepper.
+    const changed = row.dataset.value !== String(value);
     row.dataset.value = String(value);
     const labelEl = row.querySelector('[data-region="stepper-label"]');
     if (labelEl) {
         labelEl.textContent = await getString(`${row.dataset.levelprefix}${value}`, 'local_a11y');
+        // Switches announce their own state; a level change needs saying out loud.
+        if (changed && !panel.hidden) {
+            announce(`${row.querySelector('.local-a11y-option__label').textContent}: ${labelEl.textContent}`);
+        }
     }
     row.querySelectorAll('[data-region="stepper-dots"] > span').forEach((dot, index) => {
         dot.classList.toggle('local-a11y-stepper__dot--active', index === Number(value) && index > 0);
@@ -319,6 +326,68 @@ const renderActiveProfile = (id) => {
 };
 
 /**
+ * Say something to screen reader users through the panel's single live region.
+ *
+ * @param {String} text The message.
+ * @return {void}
+ */
+const announce = (text) => {
+    if (live) {
+        live.textContent = text;
+    }
+};
+
+/**
+ * Announce how many options a search left, once typing pauses.
+ *
+ * @param {Boolean} isSearching Whether a query is active.
+ * @return {void}
+ */
+const announceResults = (isSearching) => {
+    clearTimeout(searchTimer);
+    if (!isSearching) {
+        announce('');
+        return;
+    }
+    searchTimer = setTimeout(async() => {
+        const count = [...panel.querySelectorAll('[data-region="option"]')].filter((row) => !row.hidden).length;
+        announce(await getString(count ? 'search_results' : 'search_noresults', 'local_a11y', count));
+    }, 500);
+};
+
+/**
+ * Show (or clear) a warning under an option whose effect clashes with another active one.
+ *
+ * @param {Object} warnings Option id => lang string key, or null when there is no clash.
+ * @return {Promise<void>}
+ */
+const renderConflicts = async(warnings) => {
+    await Promise.all(Object.entries(warnings).map(async([id, key]) => {
+        const row = panel.querySelector(`[data-region="option"][data-option-id="${id}"]`);
+        if (!row) {
+            return;
+        }
+        const text = key ? await getString(key, 'local_a11y') : '';
+        let note = row.querySelector('[data-region="conflict-note"]');
+        if (!note) {
+            note = document.createElement('span');
+            note.className = 'local-a11y-option__forced-note';
+            note.dataset.region = 'conflict-note';
+            note.id = `local-a11y-conflict-${id}`;
+            note.hidden = true;
+            row.appendChild(note);
+        }
+        const appeared = text && note.hidden;
+        note.textContent = text;
+        note.hidden = !text;
+        row.classList.toggle('local-a11y-option--has-note', Boolean(text || row.querySelector('[data-region="forced-note"]')));
+        if (appeared && !panel.hidden) {
+            announce(text);
+        }
+    }));
+};
+
+/**
  * Show/hide option rows and categories to match a search query, forcing all
  * matching categories open (and hiding the profiles section) while
  * searching - matching the prototype's search behaviour exactly. Restores
@@ -336,7 +405,8 @@ const filterOptions = (query) => {
         profilesSection.hidden = isSearching;
     }
 
-    panel.querySelectorAll('[data-region="category"]').forEach((category) => {
+    const categories = panel.querySelectorAll('[data-region="category"]');
+    categories.forEach((category) => {
         const header = category.querySelector('[data-action="toggle-category"]');
         const body = category.querySelector('[data-region="category-body"]');
         let anyVisible = false;
@@ -352,6 +422,9 @@ const filterOptions = (query) => {
         });
 
         category.hidden = isSearching && !anyVisible;
+        if (category === categories[categories.length - 1]) {
+            announceResults(isSearching);
+        }
 
         if (isSearching) {
             if (header.dataset.wasExpanded === undefined) {
@@ -570,6 +643,10 @@ export const init = (fabEl, panelEl, overlayEl, callbacks = {}) => {
     panel = panelEl;
     overlay = overlayEl;
     cb = callbacks;
+    live = document.createElement('div');
+    live.className = 'local-a11y-live';
+    live.setAttribute('role', 'status');
+    panel.appendChild(live);
     registerEventListeners();
 };
 
@@ -582,4 +659,5 @@ export default {
     renderHeader,
     renderCategoryCount,
     renderActiveProfile,
+    renderConflicts,
 };

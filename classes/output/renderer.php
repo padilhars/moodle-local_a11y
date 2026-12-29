@@ -185,8 +185,8 @@ JS;
         };
         $titles = $valid($colors['highlighttitles'], '#eab308');
         $links = $valid($colors['highlightlinks'], '#1d4ed8');
-        $buttons = $valid($colors['highlightbuttons'], '#f97316');
-        $readingguide = $valid($colors['readingguide'], '#3b82f6');
+        $buttons = $valid($colors['highlightbuttons'], '#c2410c');
+        $readingguide = $valid($colors['readingguide'], '#1d4ed8');
         return '<style>:root{'
             . '--a11y-highlight-titles-color:' . $titles . ';'
             . '--a11y-highlight-links-color:' . $links . ';'

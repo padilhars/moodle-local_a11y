@@ -80,14 +80,14 @@
     <span class="local-a11y-option__icon">{{{iconsvg}}}</span>
     <span class="local-a11y-option__text">
         <span class="local-a11y-option__label">{{label}}</span>
-        {{#desc}}<span class="local-a11y-option__desc">{{desc}}</span>{{/desc}}
+        {{#desc}}<span class="local-a11y-option__desc" id="local-a11y-desc-{{id}}">{{desc}}</span>{{/desc}}
     </span>
-    {{#hashelp}}<button type="button" class="local-a11y-help-btn" data-action="toggle-help" data-option-id="{{id}}" aria-expanded="false" aria-label="{{helplabel}}">?</button>{{/hashelp}}
-    <button type="button" class="local-a11y-switch" data-region="switch" aria-pressed="{{pressed}}" aria-label="{{label}}"{{#forced}} disabled{{/forced}}>
+    {{#hashelp}}<button type="button" class="local-a11y-help-btn" data-action="toggle-help" data-option-id="{{id}}" aria-expanded="false" aria-controls="local-a11y-help-{{id}}" aria-label="{{helplabel}}">?</button>{{/hashelp}}
+    <button type="button" class="local-a11y-switch" data-region="switch" aria-pressed="{{pressed}}" aria-label="{{label}}"{{#desc}} aria-describedby="local-a11y-desc-{{id}}"{{/desc}}{{#forced}} disabled{{/forced}}>
         <span class="local-a11y-switch__thumb"></span>
     </button>
     {{#hashelp}}
-    <div class="local-a11y-help-block" data-region="help-block" data-option-id="{{id}}" hidden>
+    <div class="local-a11y-help-block" id="local-a11y-help-{{id}}" data-region="help-block" data-option-id="{{id}}" hidden>
         {{{helphtml}}}
     </div>
     {{/hashelp}}

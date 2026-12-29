@@ -212,6 +212,7 @@ let starting   = false;
 let amdHidden  = 0;
 let savedDefine;
 let lastFrameTime = -1;
+let calibrationTimer = null;
 let captureNext = false;
 let neutral    = null;
 let cursorPos  = {x: 0, y: 0};
@@ -507,6 +508,9 @@ const buildHud = () => {
         'color:#18181b', 'overflow:hidden',
     ].join(';');
     document.body.appendChild(el);
+    getStrings([{key: 'opt_facenavigation', component: 'local_a11y'}])
+        .then(([name]) => el.setAttribute('aria-label', name))
+        .catch(() => undefined);
     return el;
 };
 
@@ -565,6 +569,7 @@ const setDwellProgress = (pct) => {
  * @return {Promise<void>}
  */
 const renderLoading = async() => {
+    hud.setAttribute('role', 'status');
     hud.innerHTML = await Templates.render('local_a11y/face_hud_loading', {loadingtext: t('loading')});
 };
 
@@ -586,6 +591,7 @@ const renderLoading = async() => {
  * @return {Promise<void>}
  */
 const renderError = async(msg) => {
+    hud.setAttribute('role', 'alert');
     hud.innerHTML = await Templates.render('local_a11y/face_hud_error', {errortitle: t('error')});
     hud.querySelector('[data-region="error-msg"]').textContent = String(msg);
 };
@@ -638,6 +644,7 @@ const attachVideoStream = () => {
  */
 const renderCalibrating = () => {
     hud.innerHTML = '';
+    hud.setAttribute('role', 'group');
 
     const preview = document.createElement('div');
     preview.style.cssText = 'position:relative;background:#000;line-height:0';
@@ -653,8 +660,27 @@ const renderCalibrating = () => {
     body.style.cssText = 'padding:10px 12px 12px';
     const hint = document.createElement('p');
     hint.style.cssText = 'margin:0 0 8px;color:#52525b;line-height:1.45';
-    hint.textContent = t('camHint');
+    hint.setAttribute('role', 'status');
     body.appendChild(hint);
+    // Calibrates by itself: someone navigating by face may have no way to click the button.
+    const countdown = document.createElement('p');
+    countdown.setAttribute('aria-hidden', 'true');
+    countdown.style.cssText = 'margin:0 0 8px;text-align:center;font-size:18px;font-weight:700';
+    body.appendChild(countdown);
+    // Filled after insertion so the live region announces it.
+    setTimeout(() => {
+        hint.textContent = t('camHint');
+    }, 100);
+    let left = 5;
+    countdown.textContent = String(left);
+    clearInterval(calibrationTimer);
+    calibrationTimer = setInterval(() => {
+        left--;
+        countdown.textContent = String(left);
+        if (left <= 0) {
+            calibrate();
+        }
+    }, 1000);
 
     const btn = document.createElement('button');
     btn.textContent = t('calibrate');
@@ -673,6 +699,7 @@ const renderCalibrating = () => {
  */
 const renderActive = async() => {
     hud.innerHTML = '';
+    hud.setAttribute('role', 'group');
 
     const preview = document.createElement('div');
     preview.style.cssText = 'position:relative;background:#000;line-height:0';
@@ -719,6 +746,7 @@ const renderActive = async() => {
     slider.max = '5';
     slider.step = '1';
     slider.value = String(sensitivity);
+    slider.setAttribute('aria-label', t('sens'));
     slider.style.cssText = 'width:100%;cursor:pointer;accent-color:#3b82f6';
     slider.addEventListener('input', (e) => {
         sensitivity = Number(e.target.value);
@@ -758,6 +786,7 @@ const renderActive = async() => {
  * @return {Promise<void>}
  */
 const enterActive = async(recapture) => {
+    clearInterval(calibrationTimer);
     captureNext = recapture;
     cursorPos = {x: window.innerWidth / 2, y: window.innerHeight / 2};
     vel = {vx: 0, vy: 0};
@@ -828,17 +857,35 @@ const updateCursorFromHeadPose = (m) => {
  * @return {void}
  */
 const applyEdgeScroll = () => {
-    const edge = Math.max(70, window.innerHeight * 0.09);
+    // Over a scrolling box (the accessibility panel, a modal, a menu) scroll that box, not the page.
+    const box = scrollableAt(cursorPos.x, cursorPos.y);
+    const rect = box ? box.getBoundingClientRect() : {top: 0, bottom: window.innerHeight};
+    const edge = box ? Math.min(70, (rect.bottom - rect.top) * 0.2) : Math.max(70, window.innerHeight * 0.09);
     const SCROLL_MAX = 20;
     let scrollAmt = 0;
-    if (cursorPos.y < edge) {
-        scrollAmt = -SCROLL_MAX * (1 - cursorPos.y / edge);
-    } else if (cursorPos.y > window.innerHeight - edge) {
-        scrollAmt = SCROLL_MAX * (1 - (window.innerHeight - cursorPos.y) / edge);
+    if (cursorPos.y < rect.top + edge) {
+        scrollAmt = -SCROLL_MAX * Math.min(1, (rect.top + edge - cursorPos.y) / edge);
+    } else if (cursorPos.y > rect.bottom - edge) {
+        scrollAmt = SCROLL_MAX * Math.min(1, (cursorPos.y - rect.bottom + edge) / edge);
     }
     if (scrollAmt !== 0) {
-        window.scrollBy(0, scrollAmt);
+        (box || window).scrollBy(0, scrollAmt);
     }
+};
+
+/**
+ * @param {Number} x Viewport x.
+ * @param {Number} y Viewport y.
+ * @return {HTMLElement|null} The nearest vertically scrollable element under the point, if any.
+ */
+const scrollableAt = (x, y) => {
+    for (let el = document.elementFromPoint(x, y); el && el !== document.body; el = el.parentElement) {
+        if (el !== document.documentElement && el.scrollHeight > el.clientHeight + 1
+                && /(auto|scroll)/.test(window.getComputedStyle(el).overflowY)) {
+            return el;
+        }
+    }
+    return null;
 };
 
 /**
@@ -1122,6 +1169,7 @@ export const stop = () => {
     run++;
     starting = false;
     isRunning = false;
+    clearInterval(calibrationTimer);
     if (animFrame) {
         cancelAnimationFrame(animFrame);
         animFrame = null;

@@ -42,6 +42,7 @@
 
 let active = false;
 let playHandler = null;
+let observer = null;
 const frozenGifSrc = new WeakMap();
 
 /**
@@ -99,19 +100,24 @@ const unfreezeGif = (img) => {
  * Freeze every animated GIF <img> currently inside #page (or queue a freeze
  * for once its 'load' event fires, if still loading).
  *
+ * @param {Document|HTMLElement} root Where to look.
  * @return {void}
  */
-const freezeAllGifs = () => {
-    document.querySelectorAll('#page img').forEach((img) => {
+const freezeAllGifs = (root = document) => {
+    // The whole document: menus, drawers and modals animate too, not only #page.
+    const images = root.matches && root.matches('img') ? [root] : root.querySelectorAll('img');
+    images.forEach((img) => {
         if (!isGif(img)) {
             return;
         }
         if (img.complete) {
             freezeGif(img);
         } else {
-            img.addEventListener('load', () => freezeGif(img), {once: true});
+            img.addEventListener('load', () => active && freezeGif(img), {once: true});
         }
     });
+    // SVG <animate> elements ignore the CSS animation rules.
+    root.querySelectorAll('svg').forEach((svg) => svg.pauseAnimations && svg.pauseAnimations());
 };
 
 /**
@@ -177,6 +183,13 @@ export const start = () => {
         pauseVideo(e.target);
     };
     document.addEventListener('play', playHandler, true);
+    // Content added later (modals, lazy-loaded blocks) gets the same treatment.
+    observer = new MutationObserver((mutations) => mutations.forEach((mutation) => mutation.addedNodes.forEach((node) => {
+        if (node.nodeType === Node.ELEMENT_NODE) {
+            freezeAllGifs(node);
+        }
+    })));
+    observer.observe(document.body, {childList: true, subtree: true});
 };
 
 /**
@@ -191,8 +204,11 @@ export const stop = () => {
     active = false;
     document.removeEventListener('play', playHandler, true);
     playHandler = null;
+    observer.disconnect();
+    observer = null;
     resumeAllVideos();
-    document.querySelectorAll('#page img').forEach(unfreezeGif);
+    document.querySelectorAll('img').forEach(unfreezeGif);
+    document.querySelectorAll('svg').forEach((svg) => svg.unpauseAnimations && svg.unpauseAnimations());
 };
 
 /**

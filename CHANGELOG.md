@@ -6,6 +6,13 @@ All notable changes to `local_a11y` are documented here.
 
 ### Fixed
 
+- Higher-contrast default colours for link, button and reading-guide highlights (a saved former default is upgraded too).
+- The accessibility button is the first Tab stop.
+- Screen readers hear search results, option levels, warnings and face navigation loading and errors; switches, help buttons and sections are labelled and related.
+- Face Navigation calibrates by itself after 5 seconds, names its controls and scrolls the panel or dialogue under the cursor.
+- Typography, highlights and dark contrast now reach dialogues, popovers and menus; dark levels fixed for tables, muted text and alerts.
+- A warning appears under options that cancel or distort each other.
+- "Pause Animations" also covers menus, dialogues, later content and SVG animations, and its help says what it does not cover.
 - Colour filters (invert, saturation, colour adjustment, blue light) are now applied on the document root. The sticky footer is no longer moved out of its form, so the grade report saves again while a filter is active.
 - The plugin's screen reader no longer cancels clicks or the Enter key on links, buttons and labels.
 - Turning Face Navigation, Screen Reader or Voice Commands off while it is still loading now really stops it (camera and microphone included).

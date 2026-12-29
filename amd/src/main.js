@@ -330,6 +330,21 @@ const effectiveSettings = () => Object.fromEntries(Object.entries(settings)
     .map(([id, value]) => [id, id in optionMeta ? value : defaultOf(id)]));
 
 /**
+ * Which options are currently cancelling or distorting each other.
+ *
+ * @return {Object} Option id => warning lang string key, or null.
+ */
+const conflicts = () => {
+    const on = effectiveSettings();
+    return {
+        readableFont: on.readableFont && on.fontVariant > 0 ? 'conflict_readablefont' : null,
+        invertColors: on.invertColors && on.contrast > 0 ? 'conflict_invert' : null,
+        colorChange: on.colorChange > 0 && Number(on.saturation) === 3 ? 'conflict_color' : null,
+        voiceCommands: on.voiceCommands && on.screenReader ? 'conflict_voice' : null,
+    };
+};
+
+/**
  * Start/stop the "advanced" features that need a live JS overlay/listener
  * on top of (or, for pauseAnimations, in addition to) their body CSS class -
  * see classes/manager.php's get_boolean_class_map() docblock - to match the
@@ -410,6 +425,7 @@ const commit = async(onlyId = null) => {
     }
     renderCategoryCounts();
     await renderHeaderCount();
+    await Panel.renderConflicts(conflicts());
     await Storage.saveSettings(settings, isLoggedIn);
 };
 
@@ -686,11 +702,9 @@ export const init = async(loggedIn, collectStatsEnabled, sessionExists) => {
     // anything this plugin (or, so far, Moodle core) ever applies a filter
     // to - decouples them from that permanently, regardless of which page
     // regions future effects end up touching.
-    document.body.appendChild(fab);
-    if (overlay) {
-        document.body.appendChild(overlay);
-    }
-    document.body.appendChild(panelEl);
+    // At the START of <body>, so the accessibility button is the first Tab stop (it used to
+    // be the very last, after the whole page).
+    document.body.prepend(...[fab, overlay, panelEl].filter(Boolean));
 
     // The FAB sits bottom:24px/right:24px by default - directly over
     // .stickyfooter's own bottom:0, right-aligned action buttons (it spans
@@ -787,6 +801,7 @@ export const init = async(loggedIn, collectStatsEnabled, sessionExists) => {
     await Promise.all(Object.keys(optionMeta).map(renderOptionRow));
     renderCategoryCounts();
     await renderHeaderCount();
+    await Panel.renderConflicts(conflicts());
 
     // Alt+A global shortcut (documented in the panel footer).
     document.addEventListener('keydown', (e) => {

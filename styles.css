@@ -1591,7 +1591,9 @@ body.a11y-readable-font #page,
 body.a11y-readable-font #page *:not(.local-a11y-root, .local-a11y-root *, .icon, .fa, [class*="fa-"]),
 body.a11y-readable-font .navbar,
 body.a11y-readable-font .navbar *:not(.icon, .fa, [class*="fa-"]),
+body.a11y-readable-font :is(.modal-dialog, .popover, .dropdown-menu),
 body.a11y-readable-font .drawer-left,
+body.a11y-readable-font :is(.modal-dialog, .popover, .dropdown-menu) *:not(.icon, .fa, [class*="fa-"]),
 body.a11y-readable-font .drawer-left *:not(.icon, .fa, [class*="fa-"]),
 body.a11y-readable-font .drawer-right,
 body.a11y-readable-font .drawer-right *:not(.icon, .fa, [class*="fa-"]),
@@ -1610,7 +1612,9 @@ body.a11y-font-variant-1 #page,
 body.a11y-font-variant-1 #page *:not(.local-a11y-root, .local-a11y-root *, .icon, .fa, [class*="fa-"]),
 body.a11y-font-variant-1 .navbar,
 body.a11y-font-variant-1 .navbar *:not(.icon, .fa, [class*="fa-"]),
+body.a11y-font-variant-1 :is(.modal-dialog, .popover, .dropdown-menu),
 body.a11y-font-variant-1 .drawer-left,
+body.a11y-font-variant-1 :is(.modal-dialog, .popover, .dropdown-menu) *:not(.icon, .fa, [class*="fa-"]),
 body.a11y-font-variant-1 .drawer-left *:not(.icon, .fa, [class*="fa-"]),
 body.a11y-font-variant-1 .drawer-right,
 body.a11y-font-variant-1 .drawer-right *:not(.icon, .fa, [class*="fa-"]),
@@ -1624,7 +1628,9 @@ body.a11y-font-variant-2 #page,
 body.a11y-font-variant-2 #page *:not(.local-a11y-root, .local-a11y-root *, .icon, .fa, [class*="fa-"]),
 body.a11y-font-variant-2 .navbar,
 body.a11y-font-variant-2 .navbar *:not(.icon, .fa, [class*="fa-"]),
+body.a11y-font-variant-2 :is(.modal-dialog, .popover, .dropdown-menu),
 body.a11y-font-variant-2 .drawer-left,
+body.a11y-font-variant-2 :is(.modal-dialog, .popover, .dropdown-menu) *:not(.icon, .fa, [class*="fa-"]),
 body.a11y-font-variant-2 .drawer-left *:not(.icon, .fa, [class*="fa-"]),
 body.a11y-font-variant-2 .drawer-right,
 body.a11y-font-variant-2 .drawer-right *:not(.icon, .fa, [class*="fa-"]),
@@ -1672,8 +1678,11 @@ body.a11y-highlight-titles #page h3:not(.local-a11y-root, .local-a11y-root *),
 body.a11y-highlight-titles .navbar h1,
 body.a11y-highlight-titles .navbar h2,
 body.a11y-highlight-titles .navbar h3,
+body.a11y-highlight-titles :is(.modal-dialog, .popover, .dropdown-menu) h1,
 body.a11y-highlight-titles .drawer-left h1,
+body.a11y-highlight-titles :is(.modal-dialog, .popover, .dropdown-menu) h2,
 body.a11y-highlight-titles .drawer-left h2,
+body.a11y-highlight-titles :is(.modal-dialog, .popover, .dropdown-menu) h3,
 body.a11y-highlight-titles .drawer-left h3,
 body.a11y-highlight-titles .drawer-right h1,
 body.a11y-highlight-titles .drawer-right h2,
@@ -1691,6 +1700,7 @@ body.a11y-highlight-titles .drawer-right h3 {
 
 body.a11y-highlight-links #page a:not(.local-a11y-root, .local-a11y-root *),
 body.a11y-highlight-links .navbar a,
+body.a11y-highlight-links :is(.modal-dialog, .popover, .dropdown-menu) a,
 body.a11y-highlight-links .drawer-left a,
 body.a11y-highlight-links .drawer-right a {
     color: var(--a11y-highlight-links-color, #3b82f6) !important;
@@ -1709,7 +1719,9 @@ body.a11y-highlight-links #page a:not(.local-a11y-root, .local-a11y-root *):hove
 body.a11y-highlight-links #page a:not(.local-a11y-root, .local-a11y-root *):focus-visible,
 body.a11y-highlight-links .navbar a:hover,
 body.a11y-highlight-links .navbar a:focus-visible,
+body.a11y-highlight-links :is(.modal-dialog, .popover, .dropdown-menu) a:hover,
 body.a11y-highlight-links .drawer-left a:hover,
+body.a11y-highlight-links :is(.modal-dialog, .popover, .dropdown-menu) a:focus-visible,
 body.a11y-highlight-links .drawer-left a:focus-visible,
 body.a11y-highlight-links .drawer-right a:hover,
 body.a11y-highlight-links .drawer-right a:focus-visible {
@@ -1722,8 +1734,11 @@ body.a11y-highlight-buttons #page [role="button"]:not(.local-a11y-root, .local-a
 body.a11y-highlight-buttons .navbar button,
 body.a11y-highlight-buttons .navbar .btn,
 body.a11y-highlight-buttons .navbar [role="button"],
+body.a11y-highlight-buttons :is(.modal-dialog, .popover, .dropdown-menu) button,
 body.a11y-highlight-buttons .drawer-left button,
+body.a11y-highlight-buttons :is(.modal-dialog, .popover, .dropdown-menu) .btn,
 body.a11y-highlight-buttons .drawer-left .btn,
+body.a11y-highlight-buttons :is(.modal-dialog, .popover, .dropdown-menu) [role="button"],
 body.a11y-highlight-buttons .drawer-left [role="button"],
 body.a11y-highlight-buttons .drawer-right button,
 body.a11y-highlight-buttons .drawer-right .btn,
@@ -1796,24 +1811,28 @@ Styleguide 10.3.
 */
 body.a11y-text-size-1 #page,
 body.a11y-text-size-1 .navbar,
+body.a11y-text-size-1 :is(.modal-dialog, .popover, .dropdown-menu),
 body.a11y-text-size-1 .drawer-left,
 body.a11y-text-size-1 .drawer-right {
     font-size: 17px !important;
 }
 body.a11y-text-size-2 #page,
 body.a11y-text-size-2 .navbar,
+body.a11y-text-size-2 :is(.modal-dialog, .popover, .dropdown-menu),
 body.a11y-text-size-2 .drawer-left,
 body.a11y-text-size-2 .drawer-right {
     font-size: 19px !important;
 }
 body.a11y-text-size-3 #page,
 body.a11y-text-size-3 .navbar,
+body.a11y-text-size-3 :is(.modal-dialog, .popover, .dropdown-menu),
 body.a11y-text-size-3 .drawer-left,
 body.a11y-text-size-3 .drawer-right {
     font-size: 22px !important;
 }
 body.a11y-text-size-4 #page,
 body.a11y-text-size-4 .navbar,
+body.a11y-text-size-4 :is(.modal-dialog, .popover, .dropdown-menu),
 body.a11y-text-size-4 .drawer-left,
 body.a11y-text-size-4 .drawer-right {
     font-size: 26px !important;
@@ -1835,7 +1854,9 @@ body.a11y-line-height-1 #page,
 body.a11y-line-height-1 #page *:not(.local-a11y-root, .local-a11y-root *),
 body.a11y-line-height-1 .navbar,
 body.a11y-line-height-1 .navbar *,
+body.a11y-line-height-1 :is(.modal-dialog, .popover, .dropdown-menu),
 body.a11y-line-height-1 .drawer-left,
+body.a11y-line-height-1 :is(.modal-dialog, .popover, .dropdown-menu) *,
 body.a11y-line-height-1 .drawer-left *,
 body.a11y-line-height-1 .drawer-right,
 body.a11y-line-height-1 .drawer-right * {
@@ -1845,7 +1866,9 @@ body.a11y-line-height-2 #page,
 body.a11y-line-height-2 #page *:not(.local-a11y-root, .local-a11y-root *),
 body.a11y-line-height-2 .navbar,
 body.a11y-line-height-2 .navbar *,
+body.a11y-line-height-2 :is(.modal-dialog, .popover, .dropdown-menu),
 body.a11y-line-height-2 .drawer-left,
+body.a11y-line-height-2 :is(.modal-dialog, .popover, .dropdown-menu) *,
 body.a11y-line-height-2 .drawer-left *,
 body.a11y-line-height-2 .drawer-right,
 body.a11y-line-height-2 .drawer-right * {
@@ -1855,7 +1878,9 @@ body.a11y-line-height-3 #page,
 body.a11y-line-height-3 #page *:not(.local-a11y-root, .local-a11y-root *),
 body.a11y-line-height-3 .navbar,
 body.a11y-line-height-3 .navbar *,
+body.a11y-line-height-3 :is(.modal-dialog, .popover, .dropdown-menu),
 body.a11y-line-height-3 .drawer-left,
+body.a11y-line-height-3 :is(.modal-dialog, .popover, .dropdown-menu) *,
 body.a11y-line-height-3 .drawer-left *,
 body.a11y-line-height-3 .drawer-right,
 body.a11y-line-height-3 .drawer-right * {
@@ -1871,8 +1896,11 @@ body.a11y-text-spacing-1 #page h3,
 body.a11y-text-spacing-1 .navbar,
 body.a11y-text-spacing-1 .navbar p,
 body.a11y-text-spacing-1 .navbar span,
+body.a11y-text-spacing-1 :is(.modal-dialog, .popover, .dropdown-menu),
 body.a11y-text-spacing-1 .drawer-left,
+body.a11y-text-spacing-1 :is(.modal-dialog, .popover, .dropdown-menu) p,
 body.a11y-text-spacing-1 .drawer-left p,
+body.a11y-text-spacing-1 :is(.modal-dialog, .popover, .dropdown-menu) span,
 body.a11y-text-spacing-1 .drawer-left span,
 body.a11y-text-spacing-1 .drawer-right,
 body.a11y-text-spacing-1 .drawer-right p,
@@ -1889,8 +1917,11 @@ body.a11y-text-spacing-2 #page h3,
 body.a11y-text-spacing-2 .navbar,
 body.a11y-text-spacing-2 .navbar p,
 body.a11y-text-spacing-2 .navbar span,
+body.a11y-text-spacing-2 :is(.modal-dialog, .popover, .dropdown-menu),
 body.a11y-text-spacing-2 .drawer-left,
+body.a11y-text-spacing-2 :is(.modal-dialog, .popover, .dropdown-menu) p,
 body.a11y-text-spacing-2 .drawer-left p,
+body.a11y-text-spacing-2 :is(.modal-dialog, .popover, .dropdown-menu) span,
 body.a11y-text-spacing-2 .drawer-left span,
 body.a11y-text-spacing-2 .drawer-right,
 body.a11y-text-spacing-2 .drawer-right p,
@@ -1907,8 +1938,11 @@ body.a11y-text-spacing-3 #page h3,
 body.a11y-text-spacing-3 .navbar,
 body.a11y-text-spacing-3 .navbar p,
 body.a11y-text-spacing-3 .navbar span,
+body.a11y-text-spacing-3 :is(.modal-dialog, .popover, .dropdown-menu),
 body.a11y-text-spacing-3 .drawer-left,
+body.a11y-text-spacing-3 :is(.modal-dialog, .popover, .dropdown-menu) p,
 body.a11y-text-spacing-3 .drawer-left p,
+body.a11y-text-spacing-3 :is(.modal-dialog, .popover, .dropdown-menu) span,
 body.a11y-text-spacing-3 .drawer-left span,
 body.a11y-text-spacing-3 .drawer-right,
 body.a11y-text-spacing-3 .drawer-right p,
@@ -1933,8 +1967,11 @@ body.a11y-word-spacing-1 #page h3,
 body.a11y-word-spacing-1 .navbar,
 body.a11y-word-spacing-1 .navbar p,
 body.a11y-word-spacing-1 .navbar span,
+body.a11y-word-spacing-1 :is(.modal-dialog, .popover, .dropdown-menu),
 body.a11y-word-spacing-1 .drawer-left,
+body.a11y-word-spacing-1 :is(.modal-dialog, .popover, .dropdown-menu) p,
 body.a11y-word-spacing-1 .drawer-left p,
+body.a11y-word-spacing-1 :is(.modal-dialog, .popover, .dropdown-menu) span,
 body.a11y-word-spacing-1 .drawer-left span,
 body.a11y-word-spacing-1 .drawer-right,
 body.a11y-word-spacing-1 .drawer-right p,
@@ -1950,8 +1987,11 @@ body.a11y-word-spacing-2 #page h3,
 body.a11y-word-spacing-2 .navbar,
 body.a11y-word-spacing-2 .navbar p,
 body.a11y-word-spacing-2 .navbar span,
+body.a11y-word-spacing-2 :is(.modal-dialog, .popover, .dropdown-menu),
 body.a11y-word-spacing-2 .drawer-left,
+body.a11y-word-spacing-2 :is(.modal-dialog, .popover, .dropdown-menu) p,
 body.a11y-word-spacing-2 .drawer-left p,
+body.a11y-word-spacing-2 :is(.modal-dialog, .popover, .dropdown-menu) span,
 body.a11y-word-spacing-2 .drawer-left span,
 body.a11y-word-spacing-2 .drawer-right,
 body.a11y-word-spacing-2 .drawer-right p,
@@ -1967,8 +2007,11 @@ body.a11y-word-spacing-3 #page h3,
 body.a11y-word-spacing-3 .navbar,
 body.a11y-word-spacing-3 .navbar p,
 body.a11y-word-spacing-3 .navbar span,
+body.a11y-word-spacing-3 :is(.modal-dialog, .popover, .dropdown-menu),
 body.a11y-word-spacing-3 .drawer-left,
+body.a11y-word-spacing-3 :is(.modal-dialog, .popover, .dropdown-menu) p,
 body.a11y-word-spacing-3 .drawer-left p,
+body.a11y-word-spacing-3 :is(.modal-dialog, .popover, .dropdown-menu) span,
 body.a11y-word-spacing-3 .drawer-left span,
 body.a11y-word-spacing-3 .drawer-right,
 body.a11y-word-spacing-3 .drawer-right p,
@@ -1992,24 +2035,28 @@ Styleguide 10.4.
 */
 body.a11y-text-align-1 #page *:not(.local-a11y-root, .local-a11y-root *),
 body.a11y-text-align-1 .navbar *,
+body.a11y-text-align-1 :is(.modal-dialog, .popover, .dropdown-menu) *,
 body.a11y-text-align-1 .drawer-left *,
 body.a11y-text-align-1 .drawer-right * {
     text-align: left !important;
 }
 body.a11y-text-align-2 #page *:not(.local-a11y-root, .local-a11y-root *),
 body.a11y-text-align-2 .navbar *,
+body.a11y-text-align-2 :is(.modal-dialog, .popover, .dropdown-menu) *,
 body.a11y-text-align-2 .drawer-left *,
 body.a11y-text-align-2 .drawer-right * {
     text-align: center !important;
 }
 body.a11y-text-align-3 #page *:not(.local-a11y-root, .local-a11y-root *),
 body.a11y-text-align-3 .navbar *,
+body.a11y-text-align-3 :is(.modal-dialog, .popover, .dropdown-menu) *,
 body.a11y-text-align-3 .drawer-left *,
 body.a11y-text-align-3 .drawer-right * {
     text-align: right !important;
 }
 body.a11y-text-align-4 #page *:not(.local-a11y-root, .local-a11y-root *),
 body.a11y-text-align-4 .navbar *,
+body.a11y-text-align-4 :is(.modal-dialog, .popover, .dropdown-menu) *,
 body.a11y-text-align-4 .drawer-left *,
 body.a11y-text-align-4 .drawer-right * {
     text-align: justify !important;
@@ -2066,9 +2113,13 @@ body.a11y-pause-animations .navbar,
 body.a11y-pause-animations .navbar *,
 body.a11y-pause-animations .navbar *::before,
 body.a11y-pause-animations .navbar *::after,
+body.a11y-pause-animations :is(.modal-dialog, .popover, .dropdown-menu),
 body.a11y-pause-animations .drawer-left,
+body.a11y-pause-animations :is(.modal-dialog, .popover, .dropdown-menu) *,
 body.a11y-pause-animations .drawer-left *,
+body.a11y-pause-animations :is(.modal-dialog, .popover, .dropdown-menu) *::before,
 body.a11y-pause-animations .drawer-left *::before,
+body.a11y-pause-animations :is(.modal-dialog, .popover, .dropdown-menu) *::after,
 body.a11y-pause-animations .drawer-left *::after,
 body.a11y-pause-animations .drawer-right,
 body.a11y-pause-animations .drawer-right *,
@@ -2534,6 +2585,48 @@ body.a11y-contrast-3 .local-a11y-root .local-a11y-option--active .local-a11y-opt
     color: #000;
 }
 
+/* Dark levels, common Bootstrap parts the rules above miss (measured below 4.5:1, down to 1:1):
+   the page background, tables, muted text, alerts and links outside #page-wrapper. */
+body.a11y-contrast-1 {
+    --a11y-c-bg: #1f1f1f;
+    --a11y-c-fg: #f3f4f6;
+    --a11y-c-muted: #d4d4d8;
+    --a11y-c-link: #93c5fd;
+}
+body.a11y-contrast-3 {
+    --a11y-c-bg: #000;
+    --a11y-c-fg: #fff;
+    --a11y-c-muted: #fff;
+    --a11y-c-link: #ff0;
+}
+body:is(.a11y-contrast-1, .a11y-contrast-3) #page {
+    background-color: var(--a11y-c-bg) !important;
+    color: var(--a11y-c-fg);
+}
+body:is(.a11y-contrast-1, .a11y-contrast-3) .table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--a11y-c-fg);
+    --bs-table-striped-color: var(--a11y-c-fg);
+    --bs-table-striped-bg: rgba(255, 255, 255, 0.06);
+    --bs-table-hover-color: var(--a11y-c-fg);
+}
+body:is(.a11y-contrast-1, .a11y-contrast-3) :is(.text-muted, .text-body-secondary) {
+    color: var(--a11y-c-muted) !important;
+}
+body:is(.a11y-contrast-1, .a11y-contrast-3) .alert {
+    background-color: var(--a11y-c-bg) !important;
+    color: var(--a11y-c-fg) !important;
+    border-color: var(--a11y-c-muted) !important;
+}
+body:is(.a11y-contrast-1, .a11y-contrast-3) :is(#page, .modal-content, .popover, .dropdown-menu) a:not(.btn) {
+    color: var(--a11y-c-link) !important;
+}
+
+body:is(.a11y-contrast-1, .a11y-contrast-3) .btn-outline-secondary:not(:hover, :active) {
+    color: var(--a11y-c-muted) !important;
+    border-color: var(--a11y-c-muted) !important;
+}
+
 /* Invert / Saturation / Colour-blind / Blue Light Filters
    Applied once, on the root element. Per the CSS spec a `filter` on the
    document root does NOT create a containing block for position:fixed
@@ -2599,7 +2692,9 @@ body.a11y-cursor-1 #page,
 body.a11y-cursor-1 #page *,
 body.a11y-cursor-1 .navbar,
 body.a11y-cursor-1 .navbar *,
+body.a11y-cursor-1 :is(.modal-dialog, .popover, .dropdown-menu),
 body.a11y-cursor-1 .drawer-left,
+body.a11y-cursor-1 :is(.modal-dialog, .popover, .dropdown-menu) *,
 body.a11y-cursor-1 .drawer-left *,
 body.a11y-cursor-1 .drawer-right,
 body.a11y-cursor-1 .drawer-right * {
@@ -2614,7 +2709,9 @@ body.a11y-cursor-2 #page,
 body.a11y-cursor-2 #page *,
 body.a11y-cursor-2 .navbar,
 body.a11y-cursor-2 .navbar *,
+body.a11y-cursor-2 :is(.modal-dialog, .popover, .dropdown-menu),
 body.a11y-cursor-2 .drawer-left,
+body.a11y-cursor-2 :is(.modal-dialog, .popover, .dropdown-menu) *,
 body.a11y-cursor-2 .drawer-left *,
 body.a11y-cursor-2 .drawer-right,
 body.a11y-cursor-2 .drawer-right * {
@@ -2950,4 +3047,14 @@ body.a11y-hide-images :is(#page, .navbar, .drawer-left, .drawer-right) :is(a, bu
     html {
         filter: none !important;
     }
+}
+
+/* Screen-reader-only announcements (panel search and level changes). */
+.local-a11y-live {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
 }

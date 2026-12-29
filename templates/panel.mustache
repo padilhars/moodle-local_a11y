@@ -118,7 +118,8 @@
             popover already has role="dialog", so a nested landmark isn't
             adding real navigation value for assistive tech users here. }}
         <div class="local-a11y-panel__section" data-region="profiles-section">
-            <button type="button" class="local-a11y-panel__section-heading" data-action="toggle-profiles" aria-expanded="true">
+            <div role="heading" aria-level="3">
+            <button type="button" class="local-a11y-panel__section-heading" data-action="toggle-profiles" aria-expanded="true" aria-controls="local-a11y-profiles">
                 <span class="local-a11y-panel__section-heading-icon">{{{sparklesiconsvg}}}</span>
                 <span class="local-a11y-panel__section-heading-text">
                     <span class="local-a11y-panel__section-heading-label">{{profilestitle}}</span>
@@ -128,7 +129,8 @@
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                 </span>
             </button>
-            <div class="local-a11y-profile-grid" data-region="profiles-body">
+            </div>
+            <div class="local-a11y-profile-grid" id="local-a11y-profiles" data-region="profiles-body" role="group" aria-label="{{profilestitle}}">
                 {{#profiles}}
                 {{> local_a11y/profile_card}}
                 {{/profiles}}
@@ -139,7 +141,8 @@
         <div class="local-a11y-panel__categories" data-region="categories">
             {{#categories}}
             <div class="local-a11y-category" data-region="category" data-category-id="{{id}}">
-                <button type="button" class="local-a11y-category__header" data-action="toggle-category"
+                <div role="heading" aria-level="3">
+                <button type="button" class="local-a11y-category__header" data-action="toggle-category" aria-controls="local-a11y-cat-{{id}}"
                     aria-expanded="{{#isopen}}true{{/isopen}}{{^isopen}}false{{/isopen}}">
                     <span class="local-a11y-category__icon">{{{iconsvg}}}</span>
                     <span class="local-a11y-category__label">{{label}}</span>
@@ -148,7 +151,8 @@
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                     </span>
                 </button>
-                <div class="local-a11y-category__body" data-region="category-body"{{^isopen}} hidden{{/isopen}}>
+                </div>
+                <div class="local-a11y-category__body" id="local-a11y-cat-{{id}}" role="group" aria-label="{{label}}" data-region="category-body"{{^isopen}} hidden{{/isopen}}>
                     {{#options}}
                     {{#istoggle}}{{> local_a11y/option_toggle}}{{/istoggle}}
                     {{#isstepper}}{{> local_a11y/option_stepper}}{{/isstepper}}

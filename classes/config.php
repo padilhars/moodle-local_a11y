@@ -156,11 +156,16 @@ class config {
      * @return string[] hex colours, keyed 'highlighttitles', 'highlightlinks', 'highlightbuttons', 'readingguide'.
      */
     public static function get_effect_colors(): array {
+        // A saved value equal to a former, low-contrast default was never a choice: use the current one.
+        $color = function (string $name, string $former, string $default): string {
+            $saved = (string) get_config('local_a11y', $name);
+            return $saved === '' || strtolower($saved) === $former ? $default : $saved;
+        };
         return [
             'highlighttitles' => (string) (get_config('local_a11y', 'highlighttitlescolor') ?: '#eab308'),
-            'highlightlinks' => (string) (get_config('local_a11y', 'highlightlinkscolor') ?: '#1d4ed8'),
-            'highlightbuttons' => (string) (get_config('local_a11y', 'highlightbuttonscolor') ?: '#f97316'),
-            'readingguide' => (string) (get_config('local_a11y', 'readingguidecolor') ?: '#3b82f6'),
+            'highlightlinks' => $color('highlightlinkscolor', '#3b82f6', '#1d4ed8'),
+            'highlightbuttons' => $color('highlightbuttonscolor', '#f97316', '#c2410c'),
+            'readingguide' => $color('readingguidecolor', '#3b82f6', '#1d4ed8'),
         ];
     }
 
