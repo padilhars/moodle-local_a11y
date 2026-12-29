@@ -39,6 +39,8 @@ function local_a11y_user_preferences() {
             'null' => NULL_ALLOWED,
             'default' => null,
             'type' => PARAM_RAW,
+            // Any logged-in user can write this preference over REST: keep only our own keys.
+            'cleancallback' => [\local_a11y\manager::class, 'clean_preference'],
         ],
     ];
 }

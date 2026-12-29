@@ -262,12 +262,13 @@ const scheduleRefresh = () => {
         return;
     }
     refreshScheduled = true;
-    requestAnimationFrame(() => {
+    // Cloning all of #page is expensive: at most twice a second, not on every frame of a busy page.
+    setTimeout(() => {
         refreshScheduled = false;
         if (active) {
             buildClone();
         }
-    });
+    }, 500);
 };
 
 /**

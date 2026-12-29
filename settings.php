@@ -85,6 +85,9 @@ if ($hassiteconfig) {
     foreach (\local_a11y\options::all() as $option) {
         $featurechoices[$option['id']] = new lang_string($option['labelkey'], 'local_a11y');
     }
+    // Sign language only shows to users once VLibras is integrated, but must be ticked in the saved
+    // list from the start, or turning the integration on later would leave it disabled.
+    $featurechoices['signLanguage'] = new lang_string('opt_signlanguage', 'local_a11y');
     $settings->add(new admin_setting_configmulticheckbox(
         'local_a11y/enabledfeatures',
         new lang_string('settings_enabledfeatures', 'local_a11y'),

@@ -249,6 +249,30 @@ class manager {
     }
 
     /**
+     * Clean callback for the user preference. The core REST route rejects a write whose cleaned
+     * value differs from the submitted one, so this accepts the value untouched or refuses it:
+     * a small JSON object holding only our own option keys with boolean or integer values.
+     *
+     * @param string|null $value The raw value being written.
+     * @return string|null The same value, or null if it is not acceptable.
+     */
+    public static function clean_preference($value): ?string {
+        $value = (string) $value;
+        $decoded = strlen($value) <= 4096 ? json_decode($value, true) : null;
+        if (!is_array($decoded)) {
+            return null;
+        }
+        // The client always sends signLanguage, even while VLibras is not integrated.
+        $known = self::get_default_settings() + ['signLanguage' => false];
+        foreach ($decoded as $key => $setting) {
+            if (!array_key_exists($key, $known) || !(is_bool($setting) || is_int($setting))) {
+                return null;
+            }
+        }
+        return $value;
+    }
+
+    /**
      * Merge, validate and sanitize a raw (client-supplied or stored) settings
      * payload against the default shape: unknown keys are dropped, booleans
      * are coerced, stepper values are clamped to their valid range, and any
@@ -256,12 +280,13 @@ class manager {
      * forced back to its default value.
      *
      * @param mixed $raw Decoded JSON (assoc array) or already-an-array settings payload.
+     * @param bool $enabledonly False keeps stored values of options the admin has disabled.
      * @return array<string, bool|int> A complete, safe settings array.
      */
-    public static function sanitize_settings($raw): array {
+    public static function sanitize_settings($raw, bool $enabledonly = true): array {
         $defaults = self::get_default_settings();
         $steppermax = self::get_stepper_max();
-        $enabled = config::enabled_features();
+        $enabled = $enabledonly ? config::enabled_features() : array_keys($defaults);
 
         $result = $defaults;
         if (!is_array($raw)) {

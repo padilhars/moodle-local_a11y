@@ -86,7 +86,16 @@ class record_activation extends external_api {
         // way to know on its own (it's a pure data-layer class with no
         // notion of "current user"), and it must never be something a
         // client could spoof to pollute the user-type breakdown.
+        // Once per option per session, so a script looping on this service cannot inflate the counters.
+        global $SESSION;
+        $counted = $SESSION->local_a11y_counted ?? [];
+        if (isset($counted[$featureid])) {
+            return ['recorded' => false];
+        }
         $recorded = \local_a11y\stats::record_activation($featureid, isguestuser());
+        if ($recorded) {
+            $SESSION->local_a11y_counted = $counted + [$featureid => true];
+        }
         return ['recorded' => $recorded];
     }
 

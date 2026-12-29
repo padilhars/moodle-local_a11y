@@ -132,7 +132,8 @@ if (empty($rows)) {
         $trendlabels = array_map(function ($day) {
             $day = (string) $day;
             $ts = gmmktime(0, 0, 0, (int) substr($day, 4, 2), (int) substr($day, 6, 2), (int) substr($day, 0, 4));
-            return userdate($ts, '%d/%m');
+            // The day keys are UTC days: format them in UTC, or western time zones show the day before.
+            return userdate($ts, '%d/%m', 'UTC');
         }, $dayseq);
 
         $seencats = [];

@@ -32,7 +32,7 @@
  * @since      0.1.0
  */
 
-import {getUserPreference, setUserPreference} from 'core_user/repository';
+import {setUserPreference} from 'core_user/repository';
 
 // Module-private (dead-code audit: was exported/in the default export
 // object, but never consumed as Storage.PREFERENCE_NAME anywhere outside
@@ -185,40 +185,10 @@ export const getSettings = async(isLoggedIn) => {
         return sanitize(readLocalStorage());
     }
 
-    let stored = null;
-    try {
-        stored = await getUserPreference(PREFERENCE_NAME);
-    } catch (e) {
-        // A failed read is not "no preference": never migrate or save over it. Fall back
-        // to the values the server rendered into this page (renderer::render_nofouc_script()).
-        return sanitize(window.localA11yServerSettings || null);
-    }
-
-    // Security audit finding, fixed: local_a11y_settings is stored with no
-    // format validation server-side (lib.php declares it PARAM_RAW -
-    // sanitize_settings() only runs when READING it back, see
-    // classes/manager.php), so a corrupted/non-JSON value is always
-    // possible here (e.g. a direct core_user_set_user_preference call
-    // bypassing this module entirely). JSON.parse() used to run outside any
-    // try/catch, so a bad value threw an unhandled rejection out of this
-    // whole async function and silently broke Panel/Effects initialisation
-    // for that user on every page - never for anyone else's account, but a
-    // real self-inflicted denial of this plugin's own accessibility
-    // features. Treated the same as "no value yet" now - falls through to
-    // the same guest-migration/defaults path below, which also has the
-    // side effect of overwriting the corrupted value with a valid one the
-    // next time settings are saved.
-    let parsed = null;
-    if (stored) {
-        try {
-            parsed = JSON.parse(stored);
-        } catch (e) {
-            parsed = null;
-        }
-    }
-
-    if (parsed) {
-        return sanitize(parsed);
+    // The saved preference is already in the page (renderer::render_nofouc_script()), so no
+    // request is needed; null means nothing was saved yet.
+    if (window.localA11yServerSettings) {
+        return sanitize(window.localA11yServerSettings);
     }
 
     // No server-side preference yet: migrate any locally-stored guest

@@ -57,8 +57,9 @@ class renderer extends \plugin_renderer_base {
      * @return string A <script>...</script> tag, ready for raw (unescaped) output.
      */
     public function render_nofouc_script(): string {
-        $settings = manager::get_current_user_settings();
         $isloggedin = isloggedin() && !isguestuser();
+        // Null means "no preference saved yet": amd/src/storage.js then migrates the guest values.
+        $stored = $isloggedin ? get_user_preferences(manager::PREFERENCE_NAME) : null;
 
         // Only trust the server-rendered value when we actually know it
         // (logged-in user); otherwise emit null so the script reads
@@ -74,7 +75,9 @@ class renderer extends \plugin_renderer_base {
         // break out of this inline <script> even if sanitize_settings() isn't
         // updated to match.
         $jsonflags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
-        $serversettings = $isloggedin ? json_encode($settings, $jsonflags) : 'null';
+        // Disabled options are kept here (the class maps below ignore them), so saving does not drop them.
+        $serversettings = $stored === null ? 'null'
+            : json_encode(manager::sanitize_settings(json_decode($stored, true), false), $jsonflags);
         $preferencename = json_encode(manager::PREFERENCE_NAME, $jsonflags);
         // Only options the admin left enabled: localStorage and old preferences may still hold others.
         $enabled = array_flip(config::enabled_features());
@@ -96,6 +99,13 @@ class renderer extends \plugin_renderer_base {
         var boolMap = {$boolmap};
         var stepperMap = {$steppermap};
         var classes = [];
+        if (window.self !== window.top) {
+            // In an iframe the parent page's colour filter already covers us; a second one would undo it.
+            delete boolMap.invertColors;
+            delete stepperMap.saturation;
+            delete stepperMap.colorChange;
+            delete stepperMap.blueLightFilter;
+        }
         Object.keys(boolMap).forEach(function(key) {
             if (settings[key]) {
                 classes.push(boolMap[key]);

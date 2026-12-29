@@ -663,6 +663,13 @@ export const init = async(loggedIn, collectStatsEnabled, sessionExists) => {
     }
     const overlay = document.querySelector('.local-a11y-panel-overlay');
 
+    // Inside an iframe (embedded activities) the parent page already has the button and panel.
+    // The body classes from the inline script still apply here.
+    if (window.self !== window.top) {
+        [fab, panelEl, overlay].forEach((el) => el && el.remove());
+        return;
+    }
+
     // classes/output/renderer.php::render_footer_html() is injected by the
     // before_footer_html_generation hook deep inside #region-main (despite
     // the name), which sits inside #page - one of the elements the colour

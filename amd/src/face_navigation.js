@@ -268,6 +268,9 @@ let cache = null;
 // distinction rather than reusing Voice Commands' wording verbatim.
 const PRIVACY_ACK_KEY = 'local_a11y_fn_privacy_ack';
 
+// Consent is per person: on a shared computer the next user must be asked again.
+const ackKey = () => `${PRIVACY_ACK_KEY}:${(window.M && window.M.cfg && window.M.cfg.userId) || 0}`;
+
 /**
  * Whether the user has already acknowledged the privacy notice below, on
  * this browser.
@@ -276,7 +279,7 @@ const PRIVACY_ACK_KEY = 'local_a11y_fn_privacy_ack';
  */
 const hasAcknowledgedPrivacyNotice = () => {
     try {
-        return window.localStorage && window.localStorage.getItem(PRIVACY_ACK_KEY) === '1';
+        return window.localStorage && window.localStorage.getItem(ackKey()) === '1';
     } catch (e) {
         return false;
     }
@@ -291,7 +294,7 @@ const hasAcknowledgedPrivacyNotice = () => {
 const rememberPrivacyAck = () => {
     try {
         if (window.localStorage) {
-            window.localStorage.setItem(PRIVACY_ACK_KEY, '1');
+            window.localStorage.setItem(ackKey(), '1');
         }
     } catch (e) {
         // Storage unavailable (private browsing, etc.) - worst case, the

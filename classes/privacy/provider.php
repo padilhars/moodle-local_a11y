@@ -126,7 +126,8 @@ class provider implements
         if ($preference === null) {
             return;
         }
-        $decoded = \local_a11y\manager::sanitize_settings(json_decode($preference, true));
+        // Export what is stored (our own keys), including options the admin has since disabled.
+        $decoded = \local_a11y\manager::sanitize_settings(json_decode($preference, true), false);
         writer::export_user_preference(
             'local_a11y',
             \local_a11y\manager::PREFERENCE_NAME,

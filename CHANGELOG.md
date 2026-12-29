@@ -22,6 +22,14 @@ All notable changes to `local_a11y` are documented here.
 - Bionic Reading no longer touches scripts, styles, selects, SVG or editable areas; its text stays visible with Focus Mode level 3 and is read once by the screen reader.
 - Magnifier keyboard controls are now Alt+Shift+arrows and Alt+Shift+plus/minus (bare keys are left to the page).
 - Focus Mode keeps the course/activity tabs, the mobile menu button and the quiz navigation.
+- The saved preference is read from the page instead of a REST request on every page, and writes are validated on the server.
+- Plugin does not add a second button or a second colour filter inside iframes.
+- Camera and microphone consent is asked per user, not once per browser.
+- "Silence Media" only silences media that starts by itself; Voice Commands switches itself off if the microphone is denied.
+- Usage statistics count each option once per session; chart dates are no longer one day early in western time zones; the privacy export includes options disabled after they were saved.
+- Magnifier refreshes its copy of the page at most twice a second.
+- "Sign Language" is part of the admin's enabled options from the start.
+- CI workflows run with read-only permissions and actions pinned by commit.
 
 ## [1.2.8] - 2026-12-03
 

@@ -37,4 +37,13 @@ final class renderer_test extends \advanced_testcase {
         $this->assertStringNotContainsString('a11y-invert', $script);
         $this->assertStringNotContainsString('a11y-contrast-', $script);
     }
+
+    public function test_preference_write_is_accepted_untouched_or_refused(): void {
+        $good = '{"invertColors":true,"textSize":2,"signLanguage":false}';
+        $this->assertSame($good, manager::clean_preference($good));
+        $this->assertNull(manager::clean_preference('{"junk":1}'));
+        $this->assertNull(manager::clean_preference('{"textSize":"2"}'));
+        $this->assertNull(manager::clean_preference('not json'));
+        $this->assertNull(manager::clean_preference('{"textSize":1}' . str_repeat(' ', 5000)));
+    }
 }

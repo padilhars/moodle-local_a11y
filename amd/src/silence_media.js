@@ -245,6 +245,10 @@ export const start = () => {
 
     playHandler = (e) => {
         const el = e.target;
+        // Silence only what starts by itself: a play the user just asked for keeps its sound.
+        if (navigator.userActivation && navigator.userActivation.isActive) {
+            return;
+        }
         if (el.tagName === 'VIDEO' && el.closest('#page')) {
             el.muted = true;
         } else if (el.tagName === 'AUDIO' && el.closest('#page')) {
