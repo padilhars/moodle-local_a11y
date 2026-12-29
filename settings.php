@@ -286,7 +286,7 @@ if ($hassiteconfig) {
         'local_a11y/highlightlinkscolor',
         new lang_string('settings_highlightlinkscolor', 'local_a11y'),
         new lang_string('settings_highlightlinkscolor_desc', 'local_a11y'),
-        '#3b82f6'
+        '#1d4ed8'
     );
     $highlightlinks->set_updatedcallback('local_a11y_check_highlightlinkscolor_contrast');
     $settings->add($highlightlinks);
@@ -325,11 +325,12 @@ if ($hassiteconfig) {
         new lang_string('settings_collectstats_desc', 'local_a11y'),
         0
     ));
-
-    $ADMIN->add('localplugins', new admin_externalpage(
-        'local_a11y_stats',
-        new lang_string('statstitle', 'local_a11y'),
-        new moodle_url('/local/a11y/admin/stats.php'),
-        'local/a11y:viewstats'
-    ));
 }
+
+// Outside the block above: managers hold local/a11y:viewstats without moodle/site:config.
+$ADMIN->add('localplugins', new admin_externalpage(
+    'local_a11y_stats',
+    new lang_string('statstitle', 'local_a11y'),
+    new moodle_url('/local/a11y/admin/stats.php'),
+    'local/a11y:viewstats'
+));

@@ -154,6 +154,9 @@ const dispatch = (phrase) => {
     const p = phrase.toLowerCase();
 
     const commands = [
+        // --- Turn voice commands off ---
+        {patterns: ['desligar comandos', 'parar de ouvir', 'stop listening'], action: 'declineActivation'},
+
         // --- Panel ---
         {patterns: ['abrir painel', 'open panel', 'painel acessibilidade'], action: 'openPanel'},
         {patterns: ['fechar painel', 'close panel'], action: 'closePanel'},
@@ -243,13 +246,19 @@ const dispatch = (phrase) => {
         {patterns: ['ir para o final', 'final da página', 'scroll to bottom'], action: 'scrollBottom'},
     ];
 
-    for (const command of commands) {
-        if (command.patterns.some((pattern) => p.includes(pattern))) {
-            showFeedback(phrase);
-            if (callbacks[command.action]) {
-                callbacks[command.action]();
-            }
-            return;
+    // Whole words only, and the longest match wins: "increase text spacing" is not "increase
+    // text", and ordinary speech containing "back" or "top" inside a word triggers nothing.
+    const words = ` ${p.replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `;
+    let best = null;
+    commands.forEach((command) => command.patterns.forEach((pattern) => {
+        if (words.includes(` ${pattern} `) && (!best || pattern.length > best.length)) {
+            best = {action: command.action, length: pattern.length};
+        }
+    }));
+    if (best) {
+        showFeedback(phrase);
+        if (callbacks[best.action]) {
+            callbacks[best.action]();
         }
     }
 };

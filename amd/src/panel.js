@@ -76,6 +76,8 @@ const open = () => {
         return;
     }
     lastFocused = document.activeElement;
+    // Only the modal format traps the page behind it: a popover or drawer must not claim to.
+    panel.setAttribute('aria-modal', panel.classList.contains('local-a11y-panel--modal') || isMobileDrawer() ? 'true' : 'false');
     panel.hidden = false;
     panel.setAttribute('aria-hidden', 'false');
     fab.setAttribute('aria-expanded', 'true');
@@ -112,7 +114,8 @@ const close = () => {
     if (overlay) {
         overlay.hidden = true;
     }
-    (lastFocused || fab).focus();
+    // Opened by shortcut with nothing focused, or the opener is gone: go to the button.
+    (lastFocused && lastFocused !== document.body && lastFocused.isConnected ? lastFocused : fab).focus();
 };
 
 /**
@@ -395,6 +398,11 @@ const registerEventListeners = () => {
             if (cb.onReset) {
                 cb.onReset();
             }
+            // The reset button disables itself afterwards, which would drop focus to the page.
+            const closer = panel.querySelector('[data-action="close"]');
+            if (closer) {
+                closer.focus();
+            }
             return;
         }
         const helpBtn = e.target.closest('[data-action="toggle-help"]');
@@ -521,7 +529,8 @@ const registerEventListeners = () => {
     }
 
     document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && isOpen()) {
+        if (e.key === 'Escape' && !e.defaultPrevented && isOpen()) {
+            e.preventDefault();
             close();
         }
     });

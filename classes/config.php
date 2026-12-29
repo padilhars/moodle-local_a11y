@@ -158,7 +158,7 @@ class config {
     public static function get_effect_colors(): array {
         return [
             'highlighttitles' => (string) (get_config('local_a11y', 'highlighttitlescolor') ?: '#eab308'),
-            'highlightlinks' => (string) (get_config('local_a11y', 'highlightlinkscolor') ?: '#3b82f6'),
+            'highlightlinks' => (string) (get_config('local_a11y', 'highlightlinkscolor') ?: '#1d4ed8'),
             'highlightbuttons' => (string) (get_config('local_a11y', 'highlightbuttonscolor') ?: '#f97316'),
             'readingguide' => (string) (get_config('local_a11y', 'readingguidecolor') ?: '#3b82f6'),
         ];

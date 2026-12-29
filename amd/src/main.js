@@ -495,7 +495,10 @@ const onReset = () => {
  */
 const onProfileSelect = (id) => {
     if (activeProfileId === id) {
-        onReset();
+        settings = Profiles.keepAssistive({...Storage.DEFAULT_SETTINGS}, settings);
+        activeProfileId = null;
+        Panel.renderActiveProfile(null);
+        commit();
         return;
     }
     const applied = Profiles.applyProfile(id, Storage.DEFAULT_SETTINGS);
@@ -503,7 +506,7 @@ const onProfileSelect = (id) => {
         return;
     }
     const oldSettings = settings;
-    settings = applied;
+    settings = Profiles.keepAssistive(applied, oldSettings);
     recordNewActivations(oldSettings, settings);
     activeProfileId = id;
     Panel.renderActiveProfile(id);
@@ -787,7 +790,8 @@ export const init = async(loggedIn, collectStatsEnabled, sessionExists) => {
 
     // Alt+A global shortcut (documented in the panel footer).
     document.addEventListener('keydown', (e) => {
-        if (e.altKey && (e.key === 'a' || e.key === 'A')) {
+        // e.code: Option+A types another character on macOS. Ctrl/Meta belong to other shortcuts.
+        if (e.altKey && !e.ctrlKey && !e.metaKey && e.code === 'KeyA') {
             e.preventDefault();
             Panel.toggle();
         }

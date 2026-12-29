@@ -211,6 +211,7 @@ let run        = 0;
 let starting   = false;
 let amdHidden  = 0;
 let savedDefine;
+let lastFrameTime = -1;
 let captureNext = false;
 let neutral    = null;
 let cursorPos  = {x: 0, y: 0};
@@ -928,6 +929,13 @@ const detect = () => {
         animFrame = requestAnimationFrame(detect);
         return;
     }
+
+    // The camera delivers fewer frames than the screen refreshes: infer once per new frame.
+    if (videoEl.currentTime === lastFrameTime) {
+        animFrame = requestAnimationFrame(detect);
+        return;
+    }
+    lastFrameTime = videoEl.currentTime;
 
     const results = landmarker.detectForVideo(videoEl, performance.now());
     const matrices = results.facialTransformationMatrixes;

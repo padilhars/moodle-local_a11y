@@ -64,6 +64,17 @@ export const applyProfile = (id, defaults) => {
     return {...defaults, ...preset};
 };
 
+/** Assistive tools a user may depend on: applying or clearing a profile never switches them off. */
+export const ASSISTIVE = ['screenReader', 'virtualKeyboard', 'voiceCommands', 'faceNavigation', 'signLanguage'];
+
+/**
+ * @param {Object} next The settings about to be applied.
+ * @param {Object} current The settings in use.
+ * @return {Object} `next`, with the assistive tools already on kept on.
+ */
+export const keepAssistive = (next, current) => ASSISTIVE.reduce(
+    (result, key) => (current[key] ? {...result, [key]: current[key]} : result), next);
+
 /**
  * Find which profile (if any) the given settings exactly match, so the
  * right profile card can be shown as active right after a fresh page
@@ -89,12 +100,14 @@ export const applyProfile = (id, defaults) => {
 export const matchProfile = (settings, defaults) => {
     const id = Object.keys(PROFILES).find((profileId) => {
         const applied = applyProfile(profileId, defaults);
-        return Object.keys(defaults).every((key) => applied[key] === settings[key]);
+        return Object.keys(defaults).every((key) => applied[key] === settings[key]
+            || (ASSISTIVE.includes(key) && settings[key] && !applied[key]));
     });
     return id || null;
 };
 
 export default {
+    keepAssistive,
     applyProfile,
     matchProfile,
 };

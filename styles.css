@@ -2031,11 +2031,11 @@ Hide Images effect.
 
 Styleguide 10.5.
 */
-body.a11y-hide-images #page img,
+body.a11y-hide-images #page img:not(:is(a, button) img),
 body.a11y-hide-images #page video,
-body.a11y-hide-images .navbar img,
-body.a11y-hide-images .drawer-left img,
-body.a11y-hide-images .drawer-right img,
+body.a11y-hide-images .navbar img:not(:is(a, button) img),
+body.a11y-hide-images .drawer-left img:not(:is(a, button) img),
+body.a11y-hide-images .drawer-right img:not(:is(a, button) img),
 /* D75: native <video> alone never covered embedded players - YouTube/Vimeo
    embeds are <iframe>, not <video>. Matched by src, the same two providers
    amd/src/silence_media.js already recognises (YOUTUBE_RE/VIMEO_RE), for
@@ -2929,3 +2929,24 @@ body.a11y-vlibras-integrated:not(.a11y-sign-language) #vlibras-app-root {
     display: none !important;
 }
 
+
+/* Images that are the only content of a link or button keep naming it: hidden visually, not removed. */
+body.a11y-hide-images :is(#page, .navbar, .drawer-left, .drawer-right) :is(a, button) img {
+    opacity: 0 !important;
+}
+
+/* The search box removes the input's own outline, so the whole box shows focus. */
+.local-a11y-panel__search:focus-within {
+    outline: 2px solid var(--local-a11y-accent, var(--a11y-accent));
+    outline-offset: 2px;
+}
+
+/* Printing: no floating UI, and paper does not need screen colour filters. */
+@media print {
+    .local-a11y-root {
+        display: none !important;
+    }
+    html {
+        filter: none !important;
+    }
+}

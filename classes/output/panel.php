@@ -271,7 +271,7 @@ class panel implements renderable, templatable {
             'forcednote' => $this->forced_note_for($option['id']),
             'unsupportednote' => $this->unsupported_note_for($option['id']),
             'hashelp' => $hashelp,
-            'helplabel' => $hashelp ? get_string('helpbtn', 'local_a11y') : null,
+            'helplabel' => $hashelp ? get_string('helpbtn', 'local_a11y', get_string($option['labelkey'], 'local_a11y')) : null,
             'helphtml' => $hashelp ? $this->build_help_html($option['id']) : null,
         ];
 

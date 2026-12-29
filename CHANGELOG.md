@@ -30,6 +30,13 @@ All notable changes to `local_a11y` are documented here.
 - Magnifier refreshes its copy of the page at most twice a second.
 - "Sign Language" is part of the admin's enabled options from the start.
 - CI workflows run with read-only permissions and actions pinned by commit.
+- Panel: `aria-modal` only in the modal format; focus is not lost on reset or after closing; help buttons name their option; visible focus on the search box.
+- Applying or clearing a profile keeps screen reader, virtual keyboard, voice and face navigation on.
+- Voice Commands match whole words (longest wins), and "stop listening" / "desligar comandos" turns them off.
+- Screen reader uses the language of the text and prefers a voice installed on the device.
+- "Hide Images" keeps the name of image-only links; printing hides the plugin and drops colour filters.
+- Alt+A also works on macOS; Escape closes one thing at a time.
+- Managers with the statistics capability can open the report; the default highlight colour for links has more contrast.
 
 ## [1.2.8] - 2026-12-03
 

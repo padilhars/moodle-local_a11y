@@ -187,7 +187,13 @@ export const start = async() => {
         }
         window.speechSynthesis.cancel();
         const utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = document.documentElement.lang || 'en';
+        utterance.lang = (el.closest('[lang]') || document.documentElement).lang || 'en';
+        // Prefer a voice installed on the device, so page text is not sent to a remote speech service.
+        const prefix = utterance.lang.slice(0, 2).toLowerCase();
+        const local = window.speechSynthesis.getVoices().find((v) => v.localService && v.lang.toLowerCase().startsWith(prefix));
+        if (local) {
+            utterance.voice = local;
+        }
         utterance.onstart = () => renderSpeaking(text);
         utterance.onend = () => renderIdle();
         utterance.onerror = () => renderIdle();

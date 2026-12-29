@@ -39,7 +39,7 @@ class renderer extends \plugin_renderer_base {
      * @return string Safe HTML, ready for raw (unescaped) output into <head>.
      */
     public function render_head_html(): string {
-        return $this->render_colourblind_filters() . $this->render_effect_color_vars();
+        return $this->render_effect_color_vars();
     }
 
     /**
@@ -138,7 +138,8 @@ class renderer extends \plugin_renderer_base {
 })();
 JS;
 
-        return '<script>' . $js . '</script>';
+        // The SVG filters live here, in <body>: an <svg> inside <head> ends the head early.
+        return $this->render_colourblind_filters() . '<script>' . $js . '</script>';
     }
 
     /**
@@ -183,7 +184,7 @@ JS;
             return preg_match($hex, $color) ? $color : $default;
         };
         $titles = $valid($colors['highlighttitles'], '#eab308');
-        $links = $valid($colors['highlightlinks'], '#3b82f6');
+        $links = $valid($colors['highlightlinks'], '#1d4ed8');
         $buttons = $valid($colors['highlightbuttons'], '#f97316');
         $readingguide = $valid($colors['readingguide'], '#3b82f6');
         return '<style>:root{'
