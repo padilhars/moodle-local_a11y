@@ -1404,6 +1404,7 @@ Styleguide 6.
 .local-a11y-vk .local-a11y-vk__row .local-a11y-vk__key--small {
     flex-basis: 34px;
 }
+
 @media (max-width: 480px) {
     .local-a11y-vk__row,
     .local-a11y-vk__rows {
@@ -2696,10 +2697,10 @@ Focus mode level 1 (hides non-essential chrome, centres content).
 Styleguide 11.6.1.
 */
 body:is(.a11y-focus-mode-1, .a11y-focus-mode-2, .a11y-focus-mode-3) #theme_boost-drawers-courseindex,
-body:is(.a11y-focus-mode-1, .a11y-focus-mode-2, .a11y-focus-mode-3):not(#page-mod-quiz-attempt, #page-mod-quiz-summary, #page-mod-quiz-review) #theme_boost-drawers-blocks,
+body:is(.a11y-focus-mode-1, .a11y-focus-mode-2, .a11y-focus-mode-3):not([id^="page-mod-quiz-"]) #theme_boost-drawers-blocks,
 body:is(.a11y-focus-mode-1, .a11y-focus-mode-2, .a11y-focus-mode-3) #theme_boost-drawers-primary,
 body:is(.a11y-focus-mode-1, .a11y-focus-mode-2, .a11y-focus-mode-3) .drawertoggle:not(.navbar .drawertoggle),
-body:is(.a11y-focus-mode-1, .a11y-focus-mode-2, .a11y-focus-mode-3):not(#page-mod-quiz-attempt, #page-mod-quiz-summary, #page-mod-quiz-review) [data-region="blocks-column"],
+body:is(.a11y-focus-mode-1, .a11y-focus-mode-2, .a11y-focus-mode-3):not([id^="page-mod-quiz-"]) [data-region="blocks-column"],
 body:is(.a11y-focus-mode-1, .a11y-focus-mode-2, .a11y-focus-mode-3) #page-content .breadcrumb,
 body:is(.a11y-focus-mode-1, .a11y-focus-mode-2, .a11y-focus-mode-3) footer#page-footer,
 body:is(.a11y-focus-mode-1, .a11y-focus-mode-2, .a11y-focus-mode-3) .navbar .nav-item:not(:first-child) {
