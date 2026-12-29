@@ -39,7 +39,7 @@ O CI roda essa mesma suíte automaticamente em cada push/PR contra uma matriz de
 próprio CI provou que o core do Moodle 5.0+ já exige PHP >=8.3 - ver `.github/workflows/ci.yml`).
 O CI testa o HEAD de cada branch `MOODLE_50x_STABLE`, não o build mínimo declarado em
 `$plugin->requires` (5.0.2+, Build 20250906): mudanças que possam depender de API de core
-recente devem ser testadas também nesse build antigo (ver `MAINTENANCE.md`).
+recente devem ser testadas também nesse build antigo.
 
 ## Disciplina de versão e release
 
@@ -64,7 +64,7 @@ Para prevenir que isso se repita:
   CI se divergirem, em vez de depender de alguém lembrar de atualizar os dois lugares
   manualmente.
 - A decisão de *quando* cortar cada versão (e se/quando publicar `1.0.0`) continua sendo uma
-  decisão humana, não automática - ver `docs/PUBLISHING.md`.
+  decisão humana, não automática.
 
 ## Segurança
 

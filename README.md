@@ -163,10 +163,6 @@ npx grunt amd --root=local/a11y
 vendor/bin/phpunit --configuration local/a11y/phpunit.xml
 ```
 
-## Publicação no Plugins Directory
-
-Ver [`docs/PUBLISHING.md`](docs/PUBLISHING.md) para o checklist de submissão ao [Plugins Directory](https://moodle.org/plugins) do Moodle.
-
 ## Licença
 
 GNU GPL v3 ou posterior — ver `LICENSE` (texto integral) nesta pasta. Bibliotecas/
