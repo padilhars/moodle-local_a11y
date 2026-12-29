@@ -138,9 +138,11 @@ JS;
      * @Given /^I have acknowledged the accessibility privacy notices$/
      */
     public function i_have_acknowledged_the_accessibility_privacy_notices(): void {
+        // Consent is stored per user: the key ends with M.cfg.userId.
         $this->getSession()->executeScript(
-            "window.localStorage.setItem('local_a11y_fn_privacy_ack', '1');"
-            . "window.localStorage.setItem('local_a11y_vc_privacy_ack', '1');"
+            "var user = (window.M && M.cfg && M.cfg.userId) || 0;"
+            . "window.localStorage.setItem('local_a11y_fn_privacy_ack:' + user, '1');"
+            . "window.localStorage.setItem('local_a11y_vc_privacy_ack:' + user, '1');"
         );
     }
 
