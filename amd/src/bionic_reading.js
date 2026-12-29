@@ -81,7 +81,10 @@ const ORIGINAL_CLASS = 'local-a11y-br-original';
  *
  * @type {String}
  */
-const EXCLUDE_SELECTOR = 'input, textarea, code, pre, form, .que, .editor_atto, .tox-tinymce, .MathJax, mjx-container';
+const EXCLUDE_SELECTOR = 'input, textarea, code, pre, form, .que, .editor_atto, .tox-tinymce, .MathJax, mjx-container, '
+    // Wrapping text inside these breaks them (code, options, graphics, editable or framework-owned text).
+    + 'script, style, template, noscript, select, option, svg, math, [contenteditable]:not([contenteditable="false"]), '
+    + '[data-reactroot], [data-react-component]';
 
 /**
  * Matches either a run of word characters (Unicode letters/numbers, so

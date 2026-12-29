@@ -193,11 +193,13 @@ JS;
      * @return string An inline (visually hidden) <svg> containing the 3 <filter> defs.
      */
     private function render_colourblind_filters(): string {
-        // Colour-blindness simulation matrices (Machado, Oliveira & Fluck 2009).
+        // Colour CORRECTION (daltonisation): I + E(I - S), where S is the Machado, Oliveira &
+        // Fluck (2009) simulation of that deficiency and E shifts the lost difference onto the
+        // channels that are still perceived. Every row sums to 1, so white and greys are unchanged.
         $matrices = [
-            'protanopia' => '0.152,1.053,-0.205,0,0  0.115,0.786,0.099,0,0  -0.004,-0.048,1.052,0,0  0,0,0,1,0',
-            'deuteranopia' => '0.367,0.861,-0.228,0,0  0.280,0.673,0.047,0,0  -0.012,0.043,0.969,0,0  0,0,0,1,0',
-            'tritanopia' => '1.256,-0.077,-0.179,0,0  -0.078,0.931,0.148,0,0  0.005,0.691,0.304,0,0  0,0,0,1,0',
+            'protanopia' => '1,0,0,0,0  0.479,0.477,0.044,0,0  0.597,-0.689,1.092,0,0  0,0,0,1,0',
+            'deuteranopia' => '1,0,0,0,0  0.163,0.724,0.113,0,0  0.455,-0.646,1.191,0,0  0,0,0,1,0',
+            'tritanopia' => '0.741,-0.407,0.666,0,0  0.075,0.585,0.339,0,0  0,0,1,0,0  0,0,0,1,0',
         ];
         $svg = '<svg aria-hidden="true" focusable="false" '
             . 'style="position:absolute;width:0;height:0;overflow:hidden;" '

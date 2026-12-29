@@ -176,7 +176,12 @@ export const start = async() => {
         if (!el) {
             return;
         }
-        const text = (el.innerText || el.textContent || '').trim();
+        // Bionic Reading keeps a decorative copy next to the original text: read only one.
+        const copy = el.querySelector('.local-a11y-br') ? el.cloneNode(true) : null;
+        if (copy) {
+            copy.querySelectorAll('.local-a11y-br > [aria-hidden]').forEach((node) => node.remove());
+        }
+        const text = (copy ? copy.textContent : el.innerText || el.textContent || '').trim();
         if (!text || !window.speechSynthesis) {
             return;
         }

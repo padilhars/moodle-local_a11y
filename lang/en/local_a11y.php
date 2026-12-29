@@ -133,7 +133,7 @@ $string['opt_bionicreading'] = 'Bionic Reading';
 $string['opt_contrast'] = 'Contrast';
 $string['opt_invertcolors'] = 'Invert Colors';
 $string['opt_colorchange'] = 'Color Adjustment';
-$string['opt_colorchange_desc'] = 'Color-blindness filters';
+$string['opt_colorchange_desc'] = 'Color correction for color blindness';
 $string['opt_saturation'] = 'Saturation';
 $string['opt_bluelightfilter'] = 'Blue Light Filter';
 $string['opt_hideimages'] = 'Hide Images';
@@ -274,7 +274,10 @@ $string['sr_reading'] = 'Reading…';
 $string['sr_stop'] = 'Stop';
 
 // Virtual keyboard.
+$string['vk_backspace'] = 'Backspace';
+$string['vk_enter'] = 'Enter';
 $string['vk_none'] = 'Click a text field';
+$string['vk_shift'] = 'Shift';
 $string['vk_space'] = 'space';
 $string['vk_textfield'] = 'text field';
 

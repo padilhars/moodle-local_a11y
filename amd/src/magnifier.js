@@ -396,10 +396,12 @@ export const start = () => {
             document.dispatchEvent(new CustomEvent('local_a11y/magnifier-disable'));
             return;
         }
-        if (isTypingContext()) {
+        // Alt+Shift only: bare arrows and +/- belong to the page and to assistive technology.
+        if (!e.altKey || !e.shiftKey || e.ctrlKey || e.metaKey || isTypingContext()) {
             return;
         }
-        switch (e.key) {
+        // e.code, not e.key: with Alt held, macOS reports a different character.
+        switch (e.code) {
             case 'ArrowUp':
                 e.preventDefault();
                 targetY -= MOVE_STEP;
@@ -416,13 +418,13 @@ export const start = () => {
                 e.preventDefault();
                 targetX += MOVE_STEP;
                 break;
-            case '+':
-            case '=':
+            case 'Equal':
+            case 'NumpadAdd':
                 e.preventDefault();
                 zoomBy(1);
                 break;
-            case '-':
-            case '_':
+            case 'Minus':
+            case 'NumpadSubtract':
                 e.preventDefault();
                 zoomBy(-1);
                 break;

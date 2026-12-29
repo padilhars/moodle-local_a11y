@@ -16,6 +16,12 @@ All notable changes to `local_a11y` are documented here.
 - "Highlight Buttons" keeps a distinct keyboard focus indicator.
 - High contrast: icons on the yellow accent are now black.
 - "Pause Animations" stops autoplaying videos only; a video the user starts now plays.
+- "Color Adjustment" now applies colour *correction* for protanopia, deuteranopia and tritanopia (it applied a simulation of each).
+- Virtual Keyboard: fits narrow screens, works from the keyboard without losing focus, has named keys, types into e-mail and number fields and leaves read-only fields alone.
+- Tooltips keep an element's own description and accessible name, and can be hovered.
+- Bionic Reading no longer touches scripts, styles, selects, SVG or editable areas; its text stays visible with Focus Mode level 3 and is read once by the screen reader.
+- Magnifier keyboard controls are now Alt+Shift+arrows and Alt+Shift+plus/minus (bare keys are left to the page).
+- Focus Mode keeps the course/activity tabs, the mobile menu button and the quiz navigation.
 
 ## [1.2.8] - 2026-12-03
 

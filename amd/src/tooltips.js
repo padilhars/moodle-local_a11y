@@ -42,6 +42,9 @@ const GAP = 8;
 let bubble = null;
 let currentTarget = null;
 let listenersBound = false;
+let leaveTimer = null;
+let described = null;
+const NAMED_ATTR = 'data-a11y-tooltip-named';
 
 /**
  * Resolve the tooltip text for an element, in priority order:
@@ -96,6 +99,7 @@ const position = (target) => {
  */
 const show = (target, text) => {
     if (currentTarget === target) {
+        clearTimeout(leaveTimer);
         return;
     }
     hide();
@@ -104,6 +108,14 @@ const show = (target, text) => {
     if (target.hasAttribute('title')) {
         target.setAttribute(TITLE_BACKUP_ATTR, target.getAttribute('title'));
         target.removeAttribute('title');
+        // A title may be the control's only accessible name: keep one while it is away.
+        const named = target.hasAttribute('aria-label') || target.hasAttribute('aria-labelledby')
+            || target.textContent.trim() !== '' || target.hasAttribute('alt')
+            || (target.labels && target.labels.length);
+        if (!named) {
+            target.setAttribute('aria-label', text);
+            target.setAttribute(NAMED_ATTR, '1');
+        }
     }
 
     bubble = document.createElement('div');
@@ -111,8 +123,13 @@ const show = (target, text) => {
     bubble.id = 'local-a11y-tooltip';
     bubble.setAttribute('role', 'tooltip');
     bubble.textContent = text;
+    // Hoverable (WCAG 1.4.13): moving onto the bubble must not dismiss it.
+    bubble.addEventListener('mouseenter', () => clearTimeout(leaveTimer));
+    bubble.addEventListener('mouseleave', hide);
     document.body.appendChild(bubble);
-    target.setAttribute('aria-describedby', bubble.id);
+    // Add to the existing description instead of replacing it.
+    described = target.getAttribute('aria-describedby');
+    target.setAttribute('aria-describedby', described ? `${described} ${bubble.id}` : bubble.id);
     position(target);
 };
 
@@ -123,12 +140,21 @@ const show = (target, text) => {
  * @return {void}
  */
 const hide = () => {
+    clearTimeout(leaveTimer);
     if (currentTarget) {
         if (currentTarget.hasAttribute(TITLE_BACKUP_ATTR)) {
             currentTarget.setAttribute('title', currentTarget.getAttribute(TITLE_BACKUP_ATTR));
             currentTarget.removeAttribute(TITLE_BACKUP_ATTR);
         }
-        currentTarget.removeAttribute('aria-describedby');
+        if (currentTarget.hasAttribute(NAMED_ATTR)) {
+            currentTarget.removeAttribute('aria-label');
+            currentTarget.removeAttribute(NAMED_ATTR);
+        }
+        if (described) {
+            currentTarget.setAttribute('aria-describedby', described);
+        } else {
+            currentTarget.removeAttribute('aria-describedby');
+        }
         currentTarget = null;
     }
     if (bubble) {
@@ -164,10 +190,12 @@ const handleLeave = (e) => {
         return;
     }
     const related = e.relatedTarget;
-    if (related && currentTarget.contains(related)) {
+    if (related && (currentTarget.contains(related) || (bubble && bubble.contains(related)))) {
         return;
     }
-    hide();
+    // Short grace period so the pointer can cross the gap to the bubble.
+    clearTimeout(leaveTimer);
+    leaveTimer = setTimeout(hide, 200);
 };
 
 /**

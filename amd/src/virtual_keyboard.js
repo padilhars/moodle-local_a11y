@@ -63,7 +63,10 @@ const isEditable = (el) => {
         return false;
     }
     const tag = el.tagName;
-    if (tag === 'TEXTAREA') {
+    if (el.readOnly || el.disabled) {
+        return false;
+    }
+    if (el.isContentEditable || tag === 'TEXTAREA') {
         return true;
     }
     if (tag === 'INPUT') {
@@ -74,59 +77,65 @@ const isEditable = (el) => {
 };
 
 /**
- * Insert text at the current caret/selection of a text field, using the
- * native value setter (so React/Vue-style controlled inputs elsewhere on
- * the page still see the change), and re-dispatch an `input` event.
+ * Replace the selection of a field with `text` (or delete backwards). `refocus` is false
+ * for keyboard/switch users, so focus stays on the key they are using.
  *
- * @param {HTMLElement} el The target input/textarea element.
- * @param {String} text The text to insert.
+ * @param {HTMLElement} el The target field.
+ * @param {String|null} text Text to insert, or null for Backspace.
+ * @param {Boolean} refocus Whether to move focus back to the field.
  * @return {void}
  */
-const insertText = (el, text) => {
-    if (!el) {
+const editField = (el, text, refocus) => {
+    if (!el || !el.isConnected) {
         return;
     }
-    const start = el.selectionStart !== null ? el.selectionStart : el.value.length;
-    const end = el.selectionEnd !== null ? el.selectionEnd : el.value.length;
+    if (el.isContentEditable) {
+        el.focus();
+        document.execCommand(text === null ? 'delete' : 'insertText', false, text);
+        return;
+    }
+    // Email and number fields expose no caret (null) and reject setting one.
+    const hasCaret = el.selectionStart !== null;
+    let start = hasCaret ? el.selectionStart : el.value.length;
+    const end = hasCaret ? el.selectionEnd : el.value.length;
+    if (text === null && start === end) {
+        start = Math.max(0, start - 1);
+    }
     const proto = el.tagName === 'TEXTAREA' ? window.HTMLTextAreaElement.prototype : window.HTMLInputElement.prototype;
     const setter = Object.getOwnPropertyDescriptor(proto, 'value').set;
-    const newValue = el.value.slice(0, start) + text + el.value.slice(end);
-    setter.call(el, newValue);
-    el.selectionStart = start + text.length;
-    el.selectionEnd = start + text.length;
+    const previous = el.value;
+    const next = previous.slice(0, start) + (text || '') + previous.slice(end);
+    setter.call(el, next);
+    if (next && !el.value) {
+        // A number field blanks itself on a character it cannot hold.
+        setter.call(el, previous);
+        return;
+    }
+    if (hasCaret) {
+        const pos = start + (text || '').length;
+        el.setSelectionRange(pos, pos);
+    }
     el.dispatchEvent(new Event('input', {bubbles: true}));
-    el.focus();
+    if (refocus) {
+        el.focus();
+    }
 };
 
 /**
- * Delete the character before the caret (or the current selection, if
- * non-empty) in a text field, mirroring Backspace's native behaviour.
+ * Enter: a new line in multi-line fields, otherwise submit the field's form.
  *
- * @param {HTMLElement} el The target input/textarea element.
+ * @param {HTMLElement} el The target field.
+ * @param {Boolean} refocus Whether to move focus back to the field.
  * @return {void}
  */
-const deleteBack = (el) => {
-    if (!el) {
+const pressEnter = (el, refocus) => {
+    if (el && el.tagName === 'INPUT') {
+        if (el.form) {
+            el.form.requestSubmit();
+        }
         return;
     }
-    const start = el.selectionStart !== null ? el.selectionStart : el.value.length;
-    const end = el.selectionEnd !== null ? el.selectionEnd : el.value.length;
-    const proto = el.tagName === 'TEXTAREA' ? window.HTMLTextAreaElement.prototype : window.HTMLInputElement.prototype;
-    const setter = Object.getOwnPropertyDescriptor(proto, 'value').set;
-    let newValue;
-    let pos;
-    if (start === end && start > 0) {
-        newValue = el.value.slice(0, start - 1) + el.value.slice(end);
-        pos = start - 1;
-    } else {
-        newValue = el.value.slice(0, start) + el.value.slice(end);
-        pos = start;
-    }
-    setter.call(el, newValue);
-    el.selectionStart = pos;
-    el.selectionEnd = pos;
-    el.dispatchEvent(new Event('input', {bubbles: true}));
-    el.focus();
+    editField(el, '\n', refocus);
 };
 
 /**
@@ -160,6 +169,15 @@ const makeKey = (label, opts = {}) => {
  */
 const renderKeys = async() => {
     const rows = container.querySelector('[data-region="rows"]');
+    const names = {
+        shift: await getString('vk_shift', 'local_a11y'),
+        backspace: await getString('vk_backspace', 'local_a11y'),
+        enter: await getString('vk_enter', 'local_a11y'),
+    };
+    const spaceLabel = await getString('vk_space', 'local_a11y');
+    if (!container) {
+        return;
+    }
     rows.innerHTML = '';
 
     LETTER_ROWS.forEach((row, ri) => {
@@ -169,9 +187,16 @@ const renderKeys = async() => {
         if (ri === 2) {
             const shiftKey = makeKey('⇧', {wide: true});
             shiftKey.classList.toggle('local-a11y-vk__key--active', shift);
+            shiftKey.setAttribute('aria-label', names.shift);
+            shiftKey.setAttribute('aria-pressed', shift ? 'true' : 'false');
             shiftKey.addEventListener('click', () => {
+                // Relabel in place: rebuilding the grid would drop keyboard focus.
                 shift = !shift;
-                renderKeys();
+                shiftKey.classList.toggle('local-a11y-vk__key--active', shift);
+                shiftKey.setAttribute('aria-pressed', shift ? 'true' : 'false');
+                rows.querySelectorAll('[data-letter]').forEach((k) => {
+                    k.textContent = shift ? k.dataset.letter.toUpperCase() : k.dataset.letter;
+                });
             });
             rowEl.appendChild(shiftKey);
         }
@@ -179,13 +204,17 @@ const renderKeys = async() => {
         row.forEach((ch) => {
             const display = (ri === 0 || !shift) ? ch : ch.toUpperCase();
             const key = makeKey(display);
-            key.addEventListener('click', () => insertText(target, display));
+            if (ri > 0) {
+                key.dataset.letter = ch;
+            }
+            key.addEventListener('click', (e) => editField(target, key.textContent, e.detail > 0));
             rowEl.appendChild(key);
         });
 
         if (ri === 2) {
             const backspace = makeKey('⌫', {wide: true});
-            backspace.addEventListener('click', () => deleteBack(target));
+            backspace.setAttribute('aria-label', names.backspace);
+            backspace.addEventListener('click', (e) => editField(target, null, e.detail > 0));
             rowEl.appendChild(backspace);
         }
 
@@ -195,8 +224,9 @@ const renderKeys = async() => {
     const accentRow = document.createElement('div');
     accentRow.className = 'local-a11y-vk__row';
     ACCENTS.forEach((ch) => {
-        const key = makeKey(ch, {small: true});
-        key.addEventListener('click', () => insertText(target, ch));
+        const key = makeKey(shift ? ch.toUpperCase() : ch, {small: true});
+        key.dataset.letter = ch;
+        key.addEventListener('click', (e) => editField(target, key.textContent, e.detail > 0));
         accentRow.appendChild(key);
     });
     rows.appendChild(accentRow);
@@ -204,17 +234,18 @@ const renderKeys = async() => {
     const bottomRow = document.createElement('div');
     bottomRow.className = 'local-a11y-vk__row';
     const dot = makeKey('.', {wide: true});
-    dot.addEventListener('click', () => insertText(target, '.'));
+    dot.addEventListener('click', (e) => editField(target, '.', e.detail > 0));
     const comma = makeKey(',', {wide: true});
-    comma.addEventListener('click', () => insertText(target, ','));
+    comma.addEventListener('click', (e) => editField(target, ',', e.detail > 0));
     const space = document.createElement('button');
     space.type = 'button';
     space.className = 'local-a11y-vk__space';
-    space.textContent = await getString('vk_space', 'local_a11y');
+    space.textContent = spaceLabel;
     space.addEventListener('mousedown', (e) => e.preventDefault());
-    space.addEventListener('click', () => insertText(target, ' '));
+    space.addEventListener('click', (e) => editField(target, ' ', e.detail > 0));
     const enter = makeKey('⏎', {wide: true});
-    enter.addEventListener('click', () => insertText(target, '\n'));
+    enter.setAttribute('aria-label', names.enter);
+    enter.addEventListener('click', (e) => pressEnter(target, e.detail > 0));
     bottomRow.append(dot, comma, space, enter);
     rows.appendChild(bottomRow);
 };
@@ -291,6 +322,7 @@ export const start = async() => {
         + '<path d="M16 12h.01"/><path d="M7 16h10"/></svg></span>'
         + '<span data-region="target-label" class="local-a11y-vk__status-target"></span>'
         + '</div><div data-region="rows" class="local-a11y-vk__rows"></div>';
+    container.setAttribute('role', 'group');
     document.body.appendChild(container);
 
     onFocusIn = (e) => {
@@ -310,7 +342,11 @@ export const start = async() => {
 
     FabLift.setLift('vk', LIFT_PX);
     await renderStatus();
-    await renderKeys();
+    const groupName = await getString('opt_virtualkeyboard', 'local_a11y');
+    if (container) {
+        container.setAttribute('aria-label', groupName);
+        await renderKeys();
+    }
 };
 
 /**

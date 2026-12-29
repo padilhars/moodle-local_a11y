@@ -133,7 +133,7 @@ $string['opt_bionicreading'] = 'Leitura Biônica';
 $string['opt_contrast'] = 'Contraste';
 $string['opt_invertcolors'] = 'Inverter Cores';
 $string['opt_colorchange'] = 'Mudar Cores';
-$string['opt_colorchange_desc'] = 'Filtros para daltonismo';
+$string['opt_colorchange_desc'] = 'Correção de cores para daltonismo';
 $string['opt_saturation'] = 'Saturação';
 $string['opt_bluelightfilter'] = 'Filtro de Luz Azul';
 $string['opt_hideimages'] = 'Ocultar Imagens';
@@ -274,7 +274,10 @@ $string['sr_reading'] = 'Lendo…';
 $string['sr_stop'] = 'Parar';
 
 // Virtual keyboard.
+$string['vk_backspace'] = 'Apagar';
+$string['vk_enter'] = 'Enter';
 $string['vk_none'] = 'Clique em um campo de texto';
+$string['vk_shift'] = 'Maiúsculas';
 $string['vk_space'] = 'espaço';
 $string['vk_textfield'] = 'campo de texto';
 
