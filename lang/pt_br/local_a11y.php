@@ -282,6 +282,7 @@ $string['vk_space'] = 'espaço';
 $string['vk_textfield'] = 'campo de texto';
 
 // Voice commands.
+$string['vc_blocked'] = 'Microfone bloqueado. Libere-o no navegador para usar os comandos de voz.';
 $string['vc_listening'] = 'Ouvindo…';
 $string['vc_notsupported'] = 'Comandos de voz não são suportados neste navegador.';
 $string['vc_privacynotice'] = 'Neste navegador, ativar Comandos por Voz envia o áudio captado pelo seu microfone a um serviço remoto de reconhecimento de fala (não operado por este site) para convertê-lo em texto. Continuar?';

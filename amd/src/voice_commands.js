@@ -356,15 +356,25 @@ export const start = async(cb) => {
             }
         }
     };
-    recognition.onerror = (event) => {
-        // Permission refused or service blocked: restarting would loop forever, so switch the option off.
-        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
-            stop();
-            if (callbacks.declineActivation) {
-                callbacks.declineActivation();
-            }
-        }
+    recognition.onerror = async(event) => {
         // Anything else (e.g. no-speech timeout) is restarted by onend.
+        if (event.error !== 'not-allowed' && event.error !== 'service-not-allowed') {
+            return;
+        }
+        // Permission refused: restarting would loop forever. Stop listening and say why.
+        if (recognition) {
+            recognition.onend = null;
+            recognition = null;
+        }
+        const warning = await buildPill(await getString('vc_blocked', 'local_a11y'));
+        if (mine !== run) {
+            warning.remove();
+            return;
+        }
+        if (pill) {
+            pill.remove();
+        }
+        pill = warning;
     };
 
     try {
