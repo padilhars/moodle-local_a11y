@@ -18,7 +18,7 @@ namespace local_a11y;
 
 /**
  * Profile "tone" colour chips — a verbatim PHP port of TONE_COLORS in
- * _design-reference/a11y-data.jsx.
+ * _design-reference/a11y-data.jsx, except four icon colours darkened to reach 3:1 (WCAG 1.4.11).
  *
  * @package    local_a11y
  * @author     Rodrigo Padilha Silveira <padilhars@gmail.com>
@@ -31,13 +31,13 @@ class tone_colors {
     /** @var array<string, array<string, string>> */
     const COLORS = [
         'blue'   => ['bg' => '#eff6ff', 'text' => '#1d4ed8', 'icon' => '#3b82f6', 'border' => '#dbeafe'],
-        'amber'  => ['bg' => '#fffbeb', 'text' => '#b45309', 'icon' => '#f59e0b', 'border' => '#fef3c7'],
+        'amber'  => ['bg' => '#fffbeb', 'text' => '#b45309', 'icon' => '#d97706', 'border' => '#fef3c7'],
         'violet' => ['bg' => '#f5f3ff', 'text' => '#6d28d9', 'icon' => '#8b5cf6', 'border' => '#ede9fe'],
         'pink'   => ['bg' => '#fdf2f8', 'text' => '#be185d', 'icon' => '#ec4899', 'border' => '#fce7f3'],
-        'green'  => ['bg' => '#f0fdf4', 'text' => '#15803d', 'icon' => '#22c55e', 'border' => '#dcfce7'],
+        'green'  => ['bg' => '#f0fdf4', 'text' => '#15803d', 'icon' => '#16a34a', 'border' => '#dcfce7'],
         'red'    => ['bg' => '#fef2f2', 'text' => '#b91c1c', 'icon' => '#ef4444', 'border' => '#fee2e2'],
-        'cyan'   => ['bg' => '#ecfeff', 'text' => '#0e7490', 'icon' => '#06b6d4', 'border' => '#cffafe'],
-        'teal'   => ['bg' => '#f0fdfa', 'text' => '#0f766e', 'icon' => '#14b8a6', 'border' => '#ccfbf1'],
+        'cyan'   => ['bg' => '#ecfeff', 'text' => '#0e7490', 'icon' => '#0891b2', 'border' => '#cffafe'],
+        'teal'   => ['bg' => '#f0fdfa', 'text' => '#0f766e', 'icon' => '#0d9488', 'border' => '#ccfbf1'],
         'slate'  => ['bg' => '#f1f5f9', 'text' => '#334155', 'icon' => '#475569', 'border' => '#e2e8f0'],
     ];
 

@@ -6,6 +6,7 @@ All notable changes to `local_a11y` are documented here.
 
 ### Fixed
 
+- Panel contrast (WCAG 1.4.3 / 1.4.11) in all four contrast modes: a light accent colour is darkened automatically (lightened for text and states in dark mode), and level dots, search box border and four profile icon colours are stronger.
 - Higher-contrast default colours for link, button and reading-guide highlights (a saved former default is upgraded too).
 - The accessibility button is the first Tab stop.
 - Screen readers hear search results, option levels, warnings and face navigation loading and errors; switches, help buttons and sections are labelled and related.

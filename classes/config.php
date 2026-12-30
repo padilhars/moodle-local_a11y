@@ -117,7 +117,7 @@ class config {
             'fabshape' => (string) (get_config('local_a11y', 'fabshape') ?: 'circle'),
             'panelformat' => (string) (get_config('local_a11y', 'panelformat') ?: 'popover'),
             'density' => (string) (get_config('local_a11y', 'density') ?: 'regular'),
-            'accent' => self::valid_hex_color((string) get_config('local_a11y', 'accent'), '#3b82f6'),
+            'accent' => self::readable_accent((string) get_config('local_a11y', 'accent')),
             'showprofiles' => (function () {
                 $value = get_config('local_a11y', 'showprofiles');
                 return $value === false ? true : (bool) $value;
@@ -126,24 +126,26 @@ class config {
     }
 
     /**
-     * Security audit finding: unlike the 4 page-effect colours (re-validated
-     * in classes/output/renderer.php::render_effect_color_vars() before
-     * going into raw HTML), 'accent' went from admin_setting_configcolourpicker
-     * straight into templates/fab.mustache and panel.mustache's
-     * `style="--local-a11y-accent: {{accent}};"` with no format check of its
-     * own - Mustache's default HTML-escaping stops it from breaking out of
-     * the style attribute, but a malformed value could still smuggle extra
-     * `property: value;` declarations onto that one element. Site-admin-only
-     * input (same trust tier as the setting itself), so low severity, but
-     * inconsistent with the other 4 - validated here too now, for every
-     * caller of get_appearance() at once.
+     * Darkens the configured accent until it reads as small text on the panel's light tints (WCAG 1.4.3).
      *
-     * @param string $color The raw stored value.
-     * @param string $default Fallback if $color isn't a valid #rgb[a]/#rrggbb[aa] hex colour.
-     * @return string $color if valid, otherwise $default.
+     * @param string $color The stored value; anything but #rgb or #rrggbb falls back to the default.
+     * @return string A #rrggbb colour with at least 4.5:1 against its own 14% tint over #f4f4f5.
      */
-    private static function valid_hex_color(string $color, string $default): string {
-        return preg_match('/^#[0-9a-fA-F]{3,8}$/', $color) ? $color : $default;
+    public static function readable_accent(string $color): string {
+        if (!preg_match('/^#([0-9a-f]{3}|[0-9a-f]{6})$/i', $color)) {
+            $color = '#3b82f6';
+        }
+        $hex = substr($color, 1);
+        if (strlen($hex) === 3) {
+            $hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+        }
+        $rgb = array_map('hexdec', str_split($hex, 2));
+        $tohex = fn(array $c): string => vsprintf('#%02x%02x%02x', array_map('intval', $c));
+        $tint = fn(array $c): array => array_map(fn($v, $base) => round($v * 0.14 + $base * 0.86), $c, [244, 244, 245]);
+        while (self::contrast_ratio($tohex($rgb), $tohex($tint($rgb))) < 4.5) {
+            $rgb = array_map(fn($v) => floor($v * 0.95), $rgb);
+        }
+        return $tohex($rgb);
     }
 
     /**

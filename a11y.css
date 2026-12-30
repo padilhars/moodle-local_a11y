@@ -311,7 +311,7 @@ Styleguide 4.
     padding: 0 6px;
     border-radius: 999px;
     background: var(--a11y-surface);
-    color: var(--local-a11y-accent, var(--a11y-accent));
+    color: var(--a11y-accent-text, var(--local-a11y-accent, var(--a11y-accent)));
     font-size: 11px;
     font-weight: 700;
     display: flex;
@@ -559,7 +559,7 @@ Styleguide 5.3.
     border-radius: 10px;
     flex-shrink: 0;
     background: color-mix(in srgb, var(--local-a11y-accent, var(--a11y-accent)) 14%, transparent);
-    color: var(--local-a11y-accent, var(--a11y-accent));
+    color: var(--a11y-accent-text, var(--local-a11y-accent, var(--a11y-accent)));
     display: flex;
     align-items: center;
     justify-content: center;
@@ -626,12 +626,12 @@ Styleguide 5.3.
 }
 .local-a11y-panel__reset-icon--active {
     background: var(--local-a11y-tone-bg, var(--a11y-accent-soft));
-    border-color: var(--local-a11y-tone-border, var(--local-a11y-accent, var(--a11y-accent)));
-    color: var(--local-a11y-tone-icon, var(--local-a11y-accent, var(--a11y-accent)));
+    border-color: var(--local-a11y-tone-border, var(--a11y-accent-text, var(--local-a11y-accent, var(--a11y-accent))));
+    color: var(--local-a11y-tone-icon, var(--a11y-accent-text, var(--local-a11y-accent, var(--a11y-accent))));
 }
 .local-a11y-panel__reset-icon--active:hover {
     background: var(--local-a11y-tone-bg, var(--a11y-accent-soft));
-    color: var(--local-a11y-tone-icon, var(--local-a11y-accent, var(--a11y-accent)));
+    color: var(--local-a11y-tone-icon, var(--a11y-accent-text, var(--local-a11y-accent, var(--a11y-accent))));
 }
 
 /* ===========================================================================
@@ -680,7 +680,7 @@ Styleguide 5.4.
     gap: 10px;
     padding: 0 12px;
     background: var(--a11y-surface-subtle);
-    border: 1px solid transparent;
+    border: 1px solid var(--a11y-text-muted);
     border-radius: 10px;
 }
 .local-a11y-panel__search-icon {
@@ -895,7 +895,7 @@ Styleguide 5.6.
 .local-a11y-category__count {
     font-size: 10px;
     font-weight: 700;
-    color: var(--local-a11y-accent, var(--a11y-accent));
+    color: var(--a11y-accent-text, var(--local-a11y-accent, var(--a11y-accent)));
     background: color-mix(in srgb, var(--local-a11y-accent, var(--a11y-accent)) 14%, transparent);
     padding: 2px 7px;
     border-radius: 999px;
@@ -1034,8 +1034,8 @@ Styleguide 5.6.
 }
 .local-a11y-help-btn:hover,
 .local-a11y-help-btn[aria-expanded="true"] {
-    border-color: var(--local-a11y-accent, var(--a11y-accent));
-    color: var(--local-a11y-accent, var(--a11y-accent));
+    border-color: var(--a11y-accent-text, var(--local-a11y-accent, var(--a11y-accent)));
+    color: var(--a11y-accent-text, var(--local-a11y-accent, var(--a11y-accent)));
 }
 /* Expandable help block */
 .local-a11y-help-block {
@@ -1151,7 +1151,7 @@ Styleguide 5.6.
     margin-right: 12px;
 }
 .local-a11y-switch[aria-pressed="true"] {
-    background: var(--local-a11y-accent, var(--a11y-accent));
+    background: var(--a11y-accent-text, var(--local-a11y-accent, var(--a11y-accent)));
 }
 .local-a11y-switch__thumb {
     position: absolute;
@@ -1184,7 +1184,7 @@ Styleguide 5.6.
     font-variant-numeric: tabular-nums;
 }
 .local-a11y-option--active .local-a11y-stepper__label {
-    color: var(--local-a11y-accent, var(--a11y-accent));
+    color: var(--a11y-accent-text, var(--local-a11y-accent, var(--a11y-accent)));
 }
 .local-a11y-stepper__dots {
     display: flex;
@@ -1195,17 +1195,13 @@ Styleguide 5.6.
     width: 6px;
     height: 6px;
     border-radius: 999px;
-    background: var(--a11y-border);
+    background: var(--a11y-text-muted);
     transition: all 200ms ease;
 }
 .local-a11y-stepper__dot--active {
     width: 14px;
-    background: var(--local-a11y-accent, var(--a11y-accent));
+    background: var(--a11y-accent-text, var(--local-a11y-accent, var(--a11y-accent)));
 }
-.local-a11y-stepper__dot:first-child:not(.local-a11y-stepper__dot--active) {
-    background: #a1a1aa;
-}
-
 /* ===========================================================================
    PANEL — footer
    =========================================================================== */
@@ -1282,7 +1278,7 @@ Styleguide 6.
     border-radius: 50%;
     flex-shrink: 0;
     background: color-mix(in srgb, var(--local-a11y-accent, var(--a11y-accent)) 18%, transparent);
-    color: var(--local-a11y-accent, var(--a11y-accent));
+    color: var(--a11y-accent-text, var(--local-a11y-accent, var(--a11y-accent)));
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1340,7 +1336,7 @@ Styleguide 6.
     color: var(--a11y-text-secondary);
 }
 .local-a11y-vk__status-icon {
-    color: var(--local-a11y-accent, var(--a11y-accent));
+    color: var(--a11y-accent-text, var(--local-a11y-accent, var(--a11y-accent)));
     display: flex;
 }
 .local-a11y-vk__status-target {
@@ -1411,8 +1407,8 @@ Styleguide 6.
     }
 }
 .local-a11y-vk__key--active {
-    border: 1.5px solid var(--local-a11y-accent, var(--a11y-accent));
-    color: var(--local-a11y-accent, var(--a11y-accent));
+    border: 1.5px solid var(--a11y-accent-text, var(--local-a11y-accent, var(--a11y-accent)));
+    color: var(--a11y-accent-text, var(--local-a11y-accent, var(--a11y-accent)));
     background: color-mix(in srgb, var(--local-a11y-accent, var(--a11y-accent)) 14%, transparent);
 }
 .local-a11y-vk__space {
@@ -2292,6 +2288,11 @@ body.a11y-contrast-1 .local-a11y-root {
     --a11y-text-secondary: #d4d4d8;
     --a11y-text-tertiary: #e4e4e7;
     --a11y-accent-soft: #1e3a5f;
+    /* The accent is dark enough for white surfaces, so too dark here: lighten it for text and states. */
+    --a11y-accent-text: color-mix(in srgb, var(--local-a11y-accent, var(--a11y-accent)) 45%, #fff);
+}
+body.a11y-contrast-1 .local-a11y-fab {
+    box-shadow: 0 0 0 2px var(--a11y-accent-text);
 }
 
 /* Contrast Level 2 (Light) */
@@ -2919,7 +2920,7 @@ body.a11y-hide-images :is(#page, .navbar, .drawer-left, .drawer-right) :is(a, bu
 
 /* The search box removes the input's own outline, so the whole box shows focus. */
 .local-a11y-panel__search:focus-within {
-    outline: 2px solid var(--local-a11y-accent, var(--a11y-accent));
+    outline: 2px solid var(--a11y-accent-text, var(--local-a11y-accent, var(--a11y-accent)));
     outline-offset: 2px;
 }
 

@@ -57,15 +57,6 @@ function local_a11y_user_preferences() {
  */
 
 /**
- * Warns the admin if 'accent' has insufficient contrast against white.
- *
- * @return void
- */
-function local_a11y_check_accent_contrast() {
-    \local_a11y\config::warn_if_low_contrast('accent', get_string('settings_accent', 'local_a11y'));
-}
-
-/**
  * Warns the admin if 'highlighttitlescolor' has insufficient contrast against white.
  *
  * @return void

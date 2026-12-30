@@ -260,7 +260,7 @@ if ($hassiteconfig) {
         ''
     ));
 
-    // AUDIT-V2 finding WCAG-002: none of these 5 colours were validated for
+    // AUDIT-V2 finding WCAG-002: none of these colours were validated for
     // contrast before - each now warns the admin (non-blocking, via
     // \core\notification after save) if it falls below the WCAG 1.4.11
     // 3:1 minimum against white. See \local_a11y\config::warn_if_low_contrast().
@@ -270,7 +270,6 @@ if ($hassiteconfig) {
         new lang_string('settings_accent_desc', 'local_a11y'),
         '#3b82f6'
     );
-    $accent->set_updatedcallback('local_a11y_check_accent_contrast');
     $settings->add($accent);
 
     $highlighttitles = new admin_setting_configcolourpicker(

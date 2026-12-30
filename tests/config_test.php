@@ -134,4 +134,19 @@ final class config_test extends \advanced_testcase {
         set_config('enabledfeatures', '', 'local_a11y');
         $this->assertSame([], config::enabled_features());
     }
+
+    /**
+     * The accent is used as small text, so light ones are darkened; dark ones are kept.
+     */
+    public function test_readable_accent_and_tone_icons(): void {
+        foreach (['#3b82f6', '#ffff00', '#fff', '#22c55e'] as $colour) {
+            $this->assertGreaterThanOrEqual(4.5, config::contrast_ratio(config::readable_accent($colour), '#f4f4f5'));
+        }
+        $this->assertSame('#1e3a8a', config::readable_accent('#1e3a8a'));
+        $this->assertSame(config::readable_accent('#3b82f6'), config::readable_accent('red;x'));
+        foreach (tone_colors::COLORS as $tone) {
+            $this->assertGreaterThanOrEqual(3, config::contrast_ratio($tone['icon'], $tone['bg']));
+            $this->assertGreaterThanOrEqual(3, config::contrast_ratio($tone['icon'], '#ffffff'));
+        }
+    }
 }

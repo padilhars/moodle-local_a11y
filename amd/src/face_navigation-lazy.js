@@ -662,7 +662,7 @@ const renderCalibrating = () => {
 
     const btn = document.createElement('button');
     btn.textContent = t('calibrate');
-    btn.style.cssText = 'width:100%;padding:7px 0;border-radius:8px;border:0;background:#3b82f6;' +
+    btn.style.cssText = 'width:100%;padding:7px 0;border-radius:8px;border:0;background:#1d4ed8;' +
         'color:white;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer';
     btn.addEventListener('click', calibrate);
     body.appendChild(btn);

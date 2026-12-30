@@ -158,12 +158,15 @@ A "Navegação por Face" baixa um arquivo WebAssembly de cerca de 9,5 MB de `loc
 Nginx (dentro do bloco `server`; ajuste o caminho se o Moodle estiver num subdiretório):
 
 ```nginx
-location /local/a11y/mediapipe/ {
+location ^~ /local/a11y/mediapipe/ {
     gzip on;
     gzip_types application/wasm application/javascript;
+    gzip_comp_level 6;
     add_header Cache-Control "public, max-age=604800";
 }
 ```
+
+O `^~` impede que um bloco por extensão (`location ~* \.js$`), comum em configurações do Moodle, assuma os arquivos `.js` desta pasta.
 
 Apache (`mod_deflate` e `mod_headers`):
 
