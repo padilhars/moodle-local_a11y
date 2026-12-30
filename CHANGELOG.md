@@ -4,6 +4,8 @@ All notable changes to `local_a11y` are documented here.
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-30
+
 ### Fixed
 
 - A visitor's choices now really follow them into their account at login: Moodle's own code erases browser storage on the login page (5.0 to 5.2) or when the login changes (5.3), so they were often lost.
