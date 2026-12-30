@@ -199,9 +199,6 @@ class manager {
      * Whether the plugin should render on the current request.
      *
      * Checks: plugin enabled, guest visibility, excluded page patterns.
-     * Implemented fully in M6 (config.php); returns true for now so the
-     * M1..M5 milestones can be verified end-to-end before the admin
-     * settings exist.
      *
      * Quality/performance audit finding, fixed: this is called once from
      * each of classes/hook_callbacks.php's 4 hook methods - without

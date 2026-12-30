@@ -2,7 +2,7 @@
 
 [![License: GPL v3+](https://img.shields.io/badge/license-GPL%20v3%2B-blue.svg)](https://www.gnu.org/licenses/gpl-3.0.html)
 [![Moodle](https://img.shields.io/badge/Moodle-5.0%2B-orange.svg)](https://moodle.org)
-[![PHP](https://img.shields.io/badge/PHP-8.3%2B-777bb4.svg)](https://www.php.net)
+[![PHP](https://img.shields.io/badge/PHP-8.2%2B-777bb4.svg)](https://www.php.net)
 
 *This section is in English, for international administrators evaluating the plugin. The rest of this README (starting at [A11Y for Moodle - Plugin de Acessibilidade para Moodle](#a11y-for-moodle---plugin-de-acessibilidade-para-moodle)) is in Portuguese, the primary language of the development team and of the institution this plugin was built for.*
 
@@ -19,7 +19,7 @@ Copyright is held by **Universidade Federal de Pelotas - UFPel**, not by the ind
 
 ## Requirements
 
-- Moodle 5.0 to 5.3 - minimum build 5.0.2+ (Build: 20250906), `2025041402.07` (range confirmed by real CI against the `MOODLE_500_STABLE`, `MOODLE_502_STABLE` and `MOODLE_503_STABLE` branches, plus a real install + PHPUnit run on that exact 5.0.2+ build - see `version.php`'s `$plugin->requires`/`$plugin->supported` and `DECISIONS.md` D92, D95-D99, D108; test against other versions before assuming compatibility).
+- Moodle 5.0 to 5.3 - minimum build 5.0.2+ (Build: 20250906), `2025041402.07` (range confirmed by real CI against the `MOODLE_500_STABLE`, `MOODLE_501_STABLE`, `MOODLE_502_STABLE` and `MOODLE_503_STABLE` branches, plus a real install + PHPUnit run on that exact 5.0.2+ build - see `version.php`'s `$plugin->requires`/`$plugin->supported` and `DECISIONS.md` D92, D95-D99, D108; test against other versions before assuming compatibility).
 - PHP minimum depends on the exact Moodle build, not a single number - Moodle core itself raises its own PHP floor over time within the same supported branches, and this plugin never adds a stricter one of its own. The plugin's declared floor, Moodle 5.0.2+ (Build: 20250906) `2025041402.07`, needs only PHP 8.2+ (that exact build's own `admin/environment.xml`/`composer.json` - confirmed by a real PHPUnit run, 64/64 green, under PHP 8.2.36 against a real checkout of it). A later point in the same `MOODLE_500_STABLE` branch already needs PHP 8.3+ (real CI evidence, `DECISIONS.md` D66) - this is why CI only tests PHP 8.3/8.4. Check your own site's exact build against its `admin/environment.xml`, don't assume either number; see `DECISIONS.md` D109.
 - No packaged third-party dependencies for installing the plugin itself (the Atkinson Hyperlegible, Lexend and OpenDyslexic fonts, and MediaPipe's WASM runtime, are all bundled locally - nothing is downloaded from a third-party CDN for those). Runtime exceptions: Face Navigation's MediaPipe JavaScript bundle (fetched from jsDelivr) and face-tracking model (fetched from Google's CDN, with SHA-256 integrity verification), the browser's speech synthesis (which may use a remote voice when the device has none for the page language), and the browser's own native `SpeechRecognition` API used by Voice Commands (see "Voice Commands and speech recognition", further down in the Portuguese section, for the full disclosure).
 
@@ -38,7 +38,7 @@ Copyright is held by **Universidade Federal de Pelotas - UFPel**, not by the ind
 
 [![Licença: GPL v3+](https://img.shields.io/badge/licença-GPL%20v3%2B-blue.svg)](https://www.gnu.org/licenses/gpl-3.0.html)
 [![Moodle](https://img.shields.io/badge/Moodle-5.0%2B-orange.svg)](https://moodle.org)
-[![PHP](https://img.shields.io/badge/PHP-8.3%2B-777bb4.svg)](https://www.php.net)
+[![PHP](https://img.shields.io/badge/PHP-8.2%2B-777bb4.svg)](https://www.php.net)
 [![Documentação](https://img.shields.io/badge/docs-phpDocumentor%20%7C%20JSDoc%20%7C%20KSS-6f42c1.svg)](docs/README.md)
 
 Um plugin de acessibilidade para Moodle 5.0+ que adiciona um botão flutuante (FAB) e um painel com **30 opções de acessibilidade** organizadas em 5 categorias e **9 perfis prontos**, disponível em qualquer página do site. 
@@ -81,7 +81,8 @@ Este plugin nasceu para preencher essa lacuna: uma camada de personalização de
 
 ## Requisitos
 
-- Moodle 5.0 ou superior, até 5.3 - build mínimo 5.0.2+ (Build: 20250906), `2025041402.07` (faixa confirmada por CI real contra as branches `MOODLE_500_STABLE`, `MOODLE_502_STABLE` e `MOODLE_503_STABLE`, mais instalação real + PHPUnit nesse build 5.0.2+ exato - ver `version.php:$plugin->requires`/`$plugin->supported` e DECISIONS.md D92, D95-D99, D108; testar contra outras versões antes de assumir compatibilidade).
+- A Navegação por Face e os Comandos por Voz exigem HTTPS (contexto seguro do navegador).
+- Moodle 5.0 ou superior, até 5.3 - build mínimo 5.0.2+ (Build: 20250906), `2025041402.07` (faixa confirmada por CI real contra as branches `MOODLE_500_STABLE`, `MOODLE_501_STABLE`, `MOODLE_502_STABLE` e `MOODLE_503_STABLE`, mais instalação real + PHPUnit nesse build 5.0.2+ exato - ver `version.php:$plugin->requires`/`$plugin->supported` e DECISIONS.md D92, D95-D99, D108; testar contra outras versões antes de assumir compatibilidade).
 - O mínimo de PHP depende do build exato do Moodle, não de um único número - o próprio core do Moodle sobe seu piso de PHP com o tempo dentro das mesmas branches suportadas, e este plugin nunca impõe um piso próprio mais estrito. O piso declarado pelo plugin, Moodle 5.0.2+ (Build: 20250906) `2025041402.07`, exige só PHP 8.2+ (`admin/environment.xml`/`composer.json` desse build exato - confirmado por uma rodada real de PHPUnit, 64/64 verde, sob PHP 8.2.36 contra um checkout real dele). Um ponto mais recente da mesma branch `MOODLE_500_STABLE` já exige PHP 8.3+ (evidência real de CI, `DECISIONS.md` D66) - por isso o CI só testa PHP 8.3/8.4. Confira o build exato do seu site contra o próprio `admin/environment.xml` dele, sem supor nenhum dos dois números; ver `DECISIONS.md` D109.
 - Sem dependências externas empacotadas para a instalação do plugin em si (as fontes Atkinson Hyperlegible, Lexend e OpenDyslexic, e o WASM do MediaPipe, são empacotados localmente - nada disso é baixado de CDN de terceiro). Exceções em tempo de execução, detalhadas na seção "Por que usar" acima: a biblioteca (jsDelivr) e o modelo de rastreamento facial da Navegação por Face (buscado ao vivo, com verificação de integridade) e a API nativa de reconhecimento de fala usada por Comandos por Voz.
 
@@ -101,7 +102,7 @@ Este plugin nasceu para preencher essa lacuna: uma camada de personalização de
 - Botão circular (ou quadrado) fixo, canto configurável, com contador de opções ativas.
 - Painel com busca, seção de perfis de acessibilidade e categorias de opções — todas colapsáveis individualmente, para não virar uma lista extensa de rolagem.
 - Em telas de desktop, o formato do painel é configurável (popover ancorado no botão, gaveta lateral ou modal centralizado); em celulares e tablets pequenos, o painel sempre abre no estilo gaveta, independente dessa configuração — não há espaço de tela suficiente para um popover ou modal flutuante funcionar bem.
-- 11 das opções com mais nuances (Leitura Biônica, Ocultar Imagens, Pausar Animações, Silenciar Mídia, Guia de Leitura, Máscara de Leitura, Lupa, Leitor de Tela, Teclado Virtual, Comandos por Voz, Navegação por Face) têm um botão de ajuda "?" com instruções de uso, além da descrição curta que já acompanha cada opção — 12 quando a integração com o VLibras está ativa, que soma Libras à lista.
+- 12 das opções com mais nuances (Dicas de Ferramentas, Leitura Biônica, Ocultar Imagens, Pausar Animações, Silenciar Mídia, Guia de Leitura, Máscara de Leitura, Lupa, Leitor de Tela, Teclado Virtual, Comandos por Voz, Navegação por Face) têm um botão de ajuda "?" com instruções de uso, além da descrição curta que já acompanha cada opção — 13 quando a integração com o VLibras está ativa, que soma Libras à lista.
 - **Atalho global `Alt + A`** abre/fecha o painel de qualquer página.
 - Focus trap (WCAG 2.2), `Esc` fecha e devolve o foco ao botão, `aria-live` no contador de opções ativas.
 

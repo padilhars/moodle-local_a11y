@@ -35,7 +35,7 @@ Antes de abrir um PR, rode localmente o que for aplicável à mudança:
   em tempo de execução.
 
 O CI roda essa mesma suíte automaticamente em cada push/PR contra uma matriz de Moodle 5.0,
-5.2 e 5.3 × PHP 8.3/8.4 × PostgreSQL/MariaDB (PHP 8.2 foi removido da matriz depois que o
+5.1, 5.2 e 5.3 × PHP 8.3/8.4 × PostgreSQL/MariaDB (PHP 8.2 foi removido da matriz depois que o
 próprio CI provou que o core do Moodle 5.0+ já exige PHP >=8.3 - ver `.github/workflows/ci.yml`).
 O CI testa o HEAD de cada branch `MOODLE_50x_STABLE`, não o build mínimo declarado em
 `$plugin->requires` (5.0.2+, Build 20250906): mudanças que possam depender de API de core

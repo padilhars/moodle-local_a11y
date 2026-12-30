@@ -4,6 +4,16 @@ All notable changes to `local_a11y` are documented here.
 
 ## [Unreleased]
 
+### Fixed
+
+- Face Navigation camera errors are shown in the site language (the translations existed but were never found); loading failures and missing HTTPS have their own messages.
+- The Voice Commands help lists every command; on pages in other languages the recognition listens for English.
+- Outdated code comments and documentation statements.
+
+### Changed
+
+- Moodle 5.1 is now tested by CI.
+
 ## [1.3.0] - 2026-12-30
 
 Accessibility, security, privacy and performance fixes from an internal audit.

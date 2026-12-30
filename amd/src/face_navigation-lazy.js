@@ -37,6 +37,7 @@
  */
 
 import {getStrings} from 'core/str';
+import Log from 'core/log';
 import Templates from 'core/templates';
 
 const MP_CDN   = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18';
@@ -234,7 +235,7 @@ let sensitivity = 3;
 const STRING_KEYS = ['face_loading', 'face_camhint', 'face_calibrate', 'face_active',
     'face_stop', 'face_sens', 'face_error', 'face_click', 'face_scroll', 'face_privacynotice',
     'face_error_notallowed', 'face_error_notfound', 'face_error_notreadable',
-    'face_error_overconstrained', 'face_error_security', 'face_error_abort'];
+    'face_error_overconstrained', 'face_error_security', 'face_error_abort', 'face_error_insecure', 'face_error_load'];
 
 // AUDIT-V2 finding SEC-001: getUserMedia() failures reach the catch block in
 // start() below as a native DOMException, whose .message is always in
@@ -576,17 +577,19 @@ const renderError = async(msg) => {
 };
 
 /**
- * Maps a caught error to a translated message where a well-known browser
- * error (see NATIVE_ERROR_KEYS above) is recognised, otherwise falls back
- * to the error's own (untranslated) message. AUDIT-V2 finding SEC-001.
+ * Maps a caught error to a translated message. The technical text goes to the developer log only.
  *
  * @param {Error} e The caught error.
  * @return {String} A message suitable for renderError().
  */
 const mapErrorMessage = (e) => {
-    const key = e && e.name && NATIVE_ERROR_KEYS[e.name];
-    const mapped = key && t(key);
-    return mapped || (e && e.message) || String(e);
+    Log.debug(e);
+    // Without HTTPS there is no camera and no integrity check: that is the thing to say.
+    if (!window.isSecureContext) {
+        return t('error_insecure');
+    }
+    // t() takes the key without the 'face_' prefix (see ensureStrings).
+    return t(((e && NATIVE_ERROR_KEYS[e.name]) || 'face_error_load').replace(/^face_/, ''));
 };
 
 /**

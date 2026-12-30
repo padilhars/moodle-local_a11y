@@ -337,7 +337,9 @@ export const start = async(cb) => {
     // Moodle Brazilian Portuguese packs may emit the generic 'pt' tag; map it
     // to 'pt-BR' so the Speech API transcribes with the correct dialect.
     const pageLang = document.documentElement.lang || 'en';
-    recognition.lang = pageLang.toLowerCase() === 'pt' ? 'pt-BR' : pageLang;
+    // Commands exist only in Portuguese and English: on a page in another language, listen for English.
+    const spoken = /^(pt|en)/i.test(pageLang) ? pageLang : 'en-US';
+    recognition.lang = spoken.toLowerCase() === 'pt' ? 'pt-BR' : spoken;
 
     recognition.onresult = (event) => {
         const last = event.results[event.results.length - 1];

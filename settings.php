@@ -19,7 +19,7 @@
  *
  * Organised in 4 sections, in the order an admin is likely to want to
  * configure them: General (whether/where the plugin runs at all, and which
- * of the 24 options users get), Floating Button (FAB) (the entry point),
+ * of the options users get), Floating Button (FAB) (the entry point),
  * Panel (the settings surface itself), Colors (every colour the plugin
  * lets an admin customise, grouped together instead of split across a
  * generic "Appearance" section). Every setting has a real description -
@@ -52,7 +52,7 @@ if ($hassiteconfig) {
     $ADMIN->add('localplugins', $settings);
 
     // General ────────────────────────────────────────────────────────────
-    // Whether/where the plugin runs, and which of the 24 options are
+    // Whether/where the plugin runs, and which of the options are
     // available to users at all (independent of any one user's own choices).
     $settings->add(new admin_setting_heading(
         'local_a11y/general',

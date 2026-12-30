@@ -17,9 +17,9 @@
 namespace local_a11y;
 
 /**
- * The 28 accessibility options — a PHP port of OPTIONS in
+ * The accessibility options — a PHP port of OPTIONS in
  * _design-reference/a11y-data.jsx (same ids, same grouping, same order),
- * plus five additions beyond the prototype: 'textAlign' (D30), 'silenceMedia',
+ * plus additions beyond the prototype, among them 'textAlign' (D30), 'silenceMedia',
  * 'wordSpacing' and 'blueLightFilter' (D40), and 'magnifier' (D42).
  * Labels/descriptions are resolved via get_string() instead of the
  * prototype's inline pt-BR/en literals.
