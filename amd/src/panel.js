@@ -30,6 +30,7 @@
  */
 
 import {getString} from 'core/str';
+import FabLift from 'local_a11y/fab_lift';
 
 let fab = null;
 let panel = null;
@@ -78,6 +79,10 @@ const open = () => {
         return;
     }
     lastFocused = document.activeElement;
+    // First open: move the panel out of its <template>, right after the button.
+    if (!panel.isConnected) {
+        fab.after(...[overlay, panel].filter(Boolean));
+    }
     // Only the modal format traps the page behind it: a popover or drawer must not claim to.
     panel.setAttribute('aria-modal', panel.classList.contains('local-a11y-panel--modal') || isMobileDrawer() ? 'true' : 'false');
     panel.hidden = false;
@@ -87,6 +92,7 @@ const open = () => {
     // the mobile breakpoint, see isMobileDrawer() - the open panel takes
     // the FAB's place: hide the FAB while it's open (close() restores it).
     const isDrawerLike = panel.classList.contains('local-a11y-panel--drawer') || isMobileDrawer();
+    FabLift.refresh();
     if (isDrawerLike) {
         fab.classList.add('local-a11y-fab--hidden');
     }

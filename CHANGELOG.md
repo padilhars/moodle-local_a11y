@@ -21,6 +21,9 @@ All notable changes to `local_a11y` are documented here.
 - Virtual Keyboard types into the Moodle text editor.
 - Copying a page with Bionic Reading no longer duplicates words.
 - Floating pills stack and stay above the virtual keyboard; rapid clicks no longer leave stale labels or save out of order.
+- Performance: the panel stays out of the page until first opened; feature modules are downloaded only when switched on; the stylesheet (now `a11y.css`, served by `css.php`) is loaded only where the plugin is active; Bionic Reading rewrites only text near the viewport; the magnifier re-copies the page less often on large pages; statistics, level names and preference writes are batched.
+- Face Navigation no longer alters the page's AMD loader while starting, which could make other features fail to load.
+- README documents web server cache and compression for MediaPipe.
 - Colour filters (invert, saturation, colour adjustment, blue light) are now applied on the document root. The sticky footer is no longer moved out of its form, so the grade report saves again while a filter is active.
 - The plugin's screen reader no longer cancels clicks or the Enter key on links, buttons and labels.
 - Turning Face Navigation, Screen Reader or Voice Commands off while it is still loading now really stops it (camera and microphone included).

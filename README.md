@@ -151,9 +151,34 @@ A opção "Comandos por Voz" usa a API nativa `SpeechRecognition`/`webkitSpeechR
 
 O plugin pode manter, opcionalmente, uma única tabela própria (`local_a11y_stats`) com contadores agregados de uso — quantas vezes cada opção de acessibilidade foi ativada, no site inteiro. Por linha, só existem três informações: o identificador da opção, um contador total e a data da última atualização. **Nenhum identificador de usuário, sessão, curso ou IP é armazenado**, e não há registro de data/hora por evento individual — não é possível reconstruir o comportamento de nenhuma pessoa específica a partir desses dados. Desativada por padrão; ative em **Administração do site → Plugins → Plugins locais → Acessibilidade (A11y) → Estatísticas**, seção "Coletar estatísticas de uso". O relatório fica em **Administração do site → Plugins → Plugins locais → Acessibilidade (A11y) → Estatísticas de uso**, protegido pela capability `local/a11y:viewstats` (concedida por padrão só ao arquétipo `manager`). Ver DECISIONS.md D47 para a justificativa completa da abordagem agregada.
 
+## Desempenho: cache e compressão do MediaPipe
+
+A "Navegação por Face" baixa um arquivo WebAssembly de cerca de 9,5 MB de `local/a11y/mediapipe/`. Quem entrega arquivos estáticos é o servidor web, e não o plugin; sem configuração, o arquivo pode ir sem compressão (cerca de 2,9 MB com gzip) e sem cache.
+
+Nginx (dentro do bloco `server`; ajuste o caminho se o Moodle estiver num subdiretório):
+
+```nginx
+location /local/a11y/mediapipe/ {
+    gzip on;
+    gzip_types application/wasm application/javascript;
+    add_header Cache-Control "public, max-age=604800";
+}
+```
+
+Apache (`mod_deflate` e `mod_headers`):
+
+```apache
+<Location "/local/a11y/mediapipe/">
+    AddOutputFilterByType DEFLATE application/wasm application/javascript
+    Header set Cache-Control "public, max-age=604800"
+</Location>
+```
+
 ## Desenvolvimento
 
-Ver [`docs/`](docs/README.md) para instruções de como gerar localmente a documentação de API completa (phpDocumentor para PHP, JSDoc para os módulos AMD e um style guide KSS para `styles.css` — nenhuma delas fica versionada no repositório, são geradas sob demanda) e `CHANGELOG.md` para o histórico de versões.
+A folha de estilo é `a11y.css`, servida por `css.php` só nas páginas em que o plugin está ativo. Os módulos de cada recurso terminam em `-lazy.js` e só são baixados quando o recurso é ligado.
+
+Ver [`docs/`](docs/README.md) para instruções de como gerar localmente a documentação de API completa (phpDocumentor para PHP, JSDoc para os módulos AMD e um style guide KSS para `a11y.css` — nenhuma delas fica versionada no repositório, são geradas sob demanda) e `CHANGELOG.md` para o histórico de versões.
 
 ```bash
 # Recompilar AMD após editar amd/src/*.js

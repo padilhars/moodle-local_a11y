@@ -29,6 +29,7 @@
  * @since      0.1.0
  */
 
+import {getStrings} from 'core/str';
 import Panel from 'local_a11y/panel';
 import Effects from 'local_a11y/effects';
 import Storage from 'local_a11y/storage';
@@ -163,17 +164,17 @@ const closeDrawersForContentWidth = () => {
     });
 };
 
-const ReadingGuide = lazy('local_a11y/reading_guide');
-const ReadingMask = lazy('local_a11y/reading_mask');
-const Magnifier = lazy('local_a11y/magnifier');
-const ScreenReader = lazy('local_a11y/screen_reader');
-const VirtualKeyboard = lazy('local_a11y/virtual_keyboard');
-const VoiceCommands = lazy('local_a11y/voice_commands');
-const Tooltips = lazy('local_a11y/tooltips');
-const FaceNavigation = lazy('local_a11y/face_navigation');
-const PauseMedia = lazy('local_a11y/pause_media');
-const SilenceMedia = lazy('local_a11y/silence_media');
-const BionicReading = lazy('local_a11y/bionic_reading');
+const ReadingGuide = lazy('local_a11y/reading_guide-lazy');
+const ReadingMask = lazy('local_a11y/reading_mask-lazy');
+const Magnifier = lazy('local_a11y/magnifier-lazy');
+const ScreenReader = lazy('local_a11y/screen_reader-lazy');
+const VirtualKeyboard = lazy('local_a11y/virtual_keyboard-lazy');
+const VoiceCommands = lazy('local_a11y/voice_commands-lazy');
+const Tooltips = lazy('local_a11y/tooltips-lazy');
+const FaceNavigation = lazy('local_a11y/face_navigation-lazy');
+const PauseMedia = lazy('local_a11y/pause_media-lazy');
+const SilenceMedia = lazy('local_a11y/silence_media-lazy');
+const BionicReading = lazy('local_a11y/bionic_reading-lazy');
 
 let settings = {...Storage.DEFAULT_SETTINGS};
 let isLoggedIn = false;
@@ -676,16 +677,20 @@ const buildOptionMeta = (panelEl) => {
  */
 export const init = async(loggedIn, collectStatsEnabled, sessionExists) => {
     const fab = document.getElementById('local-a11y-fab');
-    const panelEl = document.getElementById('local-a11y-panel');
+    // The panel stays inert inside its <template> until first opened (amd/src/panel.js).
+    // Everything below works on the detached element just the same.
+    const template = document.getElementById('local-a11y-panel-template');
+    const panelEl = template && template.content.querySelector('#local-a11y-panel');
     if (!fab || !panelEl) {
         return;
     }
-    const overlay = document.querySelector('.local-a11y-panel-overlay');
+    const overlay = template.content.querySelector('.local-a11y-panel-overlay');
 
     // Inside an iframe (embedded activities) the parent page already has the button and panel.
     // The body classes from the inline script still apply here.
     if (window.self !== window.top) {
-        [fab, panelEl, overlay].forEach((el) => el && el.remove());
+        fab.remove();
+        template.remove();
         return;
     }
 
@@ -704,7 +709,7 @@ export const init = async(loggedIn, collectStatsEnabled, sessionExists) => {
     // regions future effects end up touching.
     // At the START of <body>, so the accessibility button is the first Tab stop (it used to
     // be the very last, after the whole page).
-    document.body.prepend(...[fab, overlay, panelEl].filter(Boolean));
+    document.body.prepend(fab);
 
     // The FAB sits bottom:24px/right:24px by default - directly over
     // .stickyfooter's own bottom:0, right-aligned action buttons (it spans
@@ -756,6 +761,11 @@ export const init = async(loggedIn, collectStatsEnabled, sessionExists) => {
     VlibrasIntegration.checkAvailability();
     optionMeta = buildOptionMeta(panelEl);
     settings = await Storage.getSettings(isLoggedIn);
+    // All the level names in one request (then cached by Moodle), not one request per stepper.
+    await getStrings([...panelEl.querySelectorAll('[data-kind="stepper"]')].flatMap((row) => Array.from(
+        {length: Number(row.dataset.max) + 1},
+        (unused, level) => ({key: `${row.dataset.levelprefix}${level}`, component: 'local_a11y'})
+    ))).catch(() => undefined);
 
     Panel.init(fab, panelEl, overlay, {
         onToggle,

@@ -216,7 +216,25 @@ export const getSettings = async(isLoggedIn) => {
  * @param {Boolean} isLoggedIn True for a real (non-guest) logged-in user.
  * @return {Promise} Resolves once the preference/localStorage write completes.
  */
-let pendingWrite = Promise.resolve();
+let unsaved = null;
+let writing = null;
+
+/**
+ * Write the latest unsaved value until there is none left.
+ *
+ * @return {Promise<void>}
+ */
+const writePending = async() => {
+    try {
+        while (unsaved !== null) {
+            const value = unsaved;
+            unsaved = null;
+            await setUserPreference(PREFERENCE_NAME, value);
+        }
+    } finally {
+        writing = null;
+    }
+};
 
 export const saveSettings = async(settings, isLoggedIn) => {
     if (!isLoggedIn) {
@@ -233,10 +251,11 @@ export const saveSettings = async(settings, isLoggedIn) => {
     // "never let a storage/JSON error break the page" principle the rest
     // of this module already follows.
     try {
-        // One write at a time, in click order: parallel requests can land out of order.
-        const value = JSON.stringify(settings);
-        pendingWrite = pendingWrite.catch(() => undefined).then(() => setUserPreference(PREFERENCE_NAME, value));
-        await pendingWrite;
+        // One write at a time, and clicks made while one is in flight collapse into the
+        // next one: no parallel requests landing out of order, no delay before the first.
+        unsaved = JSON.stringify(settings);
+        writing = writing || writePending();
+        await writing;
     } catch (e) {
         // Ignore - see comment above.
     }

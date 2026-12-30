@@ -52,6 +52,15 @@ export const setLift = (key, px) => {
     } else {
         delete lifts[key];
     }
+    refresh();
+};
+
+/**
+ * Re-apply the current lift, e.g. to the panel when it first enters the page.
+ *
+ * @return {void}
+ */
+export const refresh = () => {
     const amount = Math.max(0, ...Object.values(lifts));
     const fab = document.getElementById('local-a11y-fab');
     const panel = document.getElementById('local-a11y-panel');
@@ -66,4 +75,5 @@ export const setLift = (key, px) => {
 
 export default {
     setLift,
+    refresh,
 };

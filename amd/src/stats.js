@@ -53,12 +53,21 @@ import Ajax from 'core/ajax';
  * @return {void}
  */
 export const recordActivation = (featureId) => {
-    Ajax.call([{
-        methodname: 'local_a11y_record_activation',
-        args: {featureid: featureId},
-    }])[0].catch(() => {
-        // Best-effort only - never surface this to the user.
+    queued.push(featureId);
+    if (queued.length > 1) {
+        return;
+    }
+    // A profile switches several options on at once: send them in a single request.
+    setTimeout(() => {
+        Ajax.call(queued.splice(0).map((id) => ({
+            methodname: 'local_a11y_record_activation',
+            args: {featureid: id},
+        }))).forEach((request) => request.catch(() => {
+            // Best-effort only - never surface this to the user.
+        }));
     });
 };
+
+const queued = [];
 
 export default {recordActivation};

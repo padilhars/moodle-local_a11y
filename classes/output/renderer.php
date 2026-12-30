@@ -139,7 +139,11 @@ class renderer extends \plugin_renderer_base {
 JS;
 
         // The SVG filters live here, in <body>: an <svg> inside <head> ends the head early.
-        return $this->render_colourblind_filters() . '<script>' . $js . '</script>';
+        // Linked here, not from <head>: it has to come after the theme CSS to override it. The
+        // browser still holds rendering until it arrives. The revision busts the long cache.
+        $stylesheet = new \moodle_url('/local/a11y/css.php', ['v' => filemtime(__DIR__ . '/../../a11y.css')]);
+        return \html_writer::empty_tag('link', ['rel' => 'stylesheet', 'href' => $stylesheet->out(false)])
+            . $this->render_colourblind_filters() . '<script>' . $js . '</script>';
     }
 
     /**
@@ -154,7 +158,10 @@ JS;
         $fab = new fab();
         $panel = new panel();
 
-        return $this->render($fab) . $this->render($panel);
+        // The panel is large and rarely opened: inside <template> it costs no DOM, style or
+        // layout work until amd/src/panel.js moves it into the page on first open.
+        return $this->render($fab)
+            . '<template id="local-a11y-panel-template">' . $this->render($panel) . '</template>';
     }
 
     /**

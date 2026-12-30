@@ -172,6 +172,9 @@ jobs:
       # (0 erros) e volta a bloquear o build se uma regra real for violada.
       - name: grunt (stylelint)
         run: moodle-plugin-ci grunt --tasks=stylelint
+      # grunt only looks at files called styles.css; this plugin's stylesheet is a11y.css (see css.php).
+      - name: stylelint (a11y.css)
+        run: cd moodle && npx stylelint ../plugin/a11y.css
       - name: phpunit
         run: moodle-plugin-ci phpunit
       # Exclui @vlibras: esse cenário só passa num site com o plugin de

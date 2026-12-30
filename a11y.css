@@ -1,0 +1,2960 @@
+/*
+This file is part of Moodle - http://moodle.org/
+
+Moodle is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Moodle is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+*/
+
+/**
+ * local_a11y styles.css
+ *
+ * Design tokens (--a11y-*) are a verbatim port of the :root custom
+ * properties in _design-reference/Moodle_A11y_Plugin.html (prefixed
+ * --a-* there). FAB/panel component rules are a port of the inline
+ * `style={{...}}` objects in _design-reference/a11y-panel.jsx.
+ * The body.a11y-* effect rules are a port of _design-reference/a11y-effects.css,
+ * re-scoped from the prototype's single `.moodle-shell` wrapper to Moodle's
+ * real page regions (#page, #region-main, .navbar, footer, ...) since Moodle
+ * has no such wrapper element (see PLAN.md M3 / DECISIONS.md).
+ *
+ * Moodle loads this file automatically for every installed plugin — no
+ * manual <link> needed for it, only for the inline no-FOUC/font-preload
+ * snippet emitted by classes/output/renderer.php.
+ *
+ * `!important` throughout (moodle-plugin-ci's stylelint run flags every one
+ * of them, `declaration-no-important` - deliberately not "fixed" here, nor
+ * suppressed rule-by-rule): this plugin exists specifically to override
+ * Moodle core/theme styling from outside it, on every page, regardless of
+ * theme - and Moodle's own compiled CSS hardcodes colours/backgrounds on
+ * structural regions (#region-main, .main-inner, .moremenu, ...) with a
+ * specificity this plugin cannot out-rank any other way (see DECISIONS.md
+ * D14, which is the investigation that first established this). Removing
+ * `!important` here would silently stop the majority of this plugin's own
+ * effects (contrast, colour-blindness filters, hide-images, focus mode,
+ * ...) from actually doing anything on a real Moodle page - not a style
+ * nit, a functional regression.
+ *
+ * Styleguide local_a11y.
+ *
+ * @description All FAB/panel component styles and body.a11y-* page effects for local_a11y.
+ * @package     Moodle
+ * @subpackage  Plugin a11y
+ * @author      Rodrigo Padilha Silveira <padilhars@gmail.com>
+ * @author      Jerônimo Medina Madruga <jeronimo.madruga@gmail.com>
+ * @copyright   Universidade Federal de Pelotas - UFPel
+ * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @version     0.1.0
+ * @since       0.1.0
+ */
+
+/* ===========================================================================
+   FONTS — packaged locally (no external CDN, see DECISIONS.md D8)
+   =========================================================================== */
+
+/*
+Fonts
+
+Styleguide 1.
+*/
+@font-face {
+    font-family: 'Atkinson Hyperlegible';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("fonts/atkinson-hyperlegible-400.woff2") format('woff2');
+}
+
+@font-face {
+    font-family: 'Atkinson Hyperlegible';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url("fonts/atkinson-hyperlegible-700.woff2") format('woff2');
+}
+
+@font-face {
+    font-family: 'Lexend';
+    font-style: normal;
+    font-weight: 400 600;
+    font-display: swap;
+    src: url("fonts/lexend-variable.woff2") format('woff2');
+}
+
+@font-face {
+    font-family: 'OpenDyslexic';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("fonts/opendyslexic-400.woff2") format('woff2');
+}
+
+@font-face {
+    font-family: 'OpenDyslexic';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url("fonts/opendyslexic-700.woff2") format('woff2');
+}
+
+/* ===========================================================================
+   DESIGN TOKENS
+   =========================================================================== */
+
+/*
+Design tokens (--a11y-* custom properties).
+
+Styleguide 2.
+*/
+.local-a11y-root {
+    --a11y-bg: #f4f5f7;
+    --a11y-surface: #fff;
+    --a11y-border: #e5e7eb;
+    --a11y-border-strong: #d1d5db;
+    --a11y-text: #18181b;
+    --a11y-text-muted: #6b7280;
+    --a11y-text-hint: #9ca3af;
+    --a11y-accent: #3b82f6;
+    --a11y-accent-hover: #2563eb;
+    --a11y-accent-soft: #eff6ff;
+    --a11y-success: #10b981;
+    --a11y-warning: #f59e0b;
+    --a11y-danger: #ef4444;
+    --a11y-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+    --a11y-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.06), 0 2px 4px rgba(0, 0, 0, 0.04);
+    --a11y-shadow-lg: 0 20px 50px -12px rgba(0, 0, 0, 0.18), 0 10px 24px -8px rgba(0, 0, 0, 0.08);
+    /* D37: a handful of neutral tones the FAB/panel/vk/sr-pill CSS below
+     used as plain hex instead of a token (header/footer/search bar
+     backgrounds, hover backgrounds, category/section-heading label
+     colours) - added here (same literal values, so nothing about the
+     default look changes) purely so Contrast (D37) has something to
+     override; every occurrence of these exact hex values further down
+     was swapped for the matching var(). */
+    --a11y-surface-subtle: #f4f4f5;
+    --a11y-surface-hover: #fafafa;
+    --a11y-text-secondary: #52525b;
+    --a11y-text-tertiary: #3f3f46;
+    --a11y-radius-sm: 6px;
+    --a11y-radius: 10px;
+    --a11y-radius-lg: 14px;
+    --a11y-radius-xl: 20px;
+    --a11y-radius-full: 9999px;
+    --a11y-font: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    font-family: var(--a11y-font);
+    /* Several a11y-*-N typography effects (further down this file) set one
+     of these !important on some ancestor of the panel/FAB - #page itself,
+     or (D30 caught this) any other real page region like #region-main,
+     which is *also* directly matched by a "#page *" selector and sits
+     between #page and #local-a11y-panel in the DOM. :not(.local-a11y-root,
+     ...) on those effects' descendant selectors keeps them from *directly*
+     matching anything inside the panel/FAB, but these 6 properties are
+     all inherited, so whichever ancestor's (!important) value would still
+     cascade down via plain CSS inheritance into any panel/FAB element
+     that doesn't set its own value for that property (most do, but not
+     all - e.g. .local-a11y-option__desc has no font-weight of its own,
+     and none of the panel's many plain wrapper <div>/<span> containers
+     declare letter-spacing/word-spacing/line-height/font-size/text-align
+     at all). Pinning our own copy of each browser/Bootstrap default here
+     breaks that inheritance chain right at the panel/FAB root, before it
+     can reach any of those otherwise-unstyled descendants - without
+     changing how the panel already looks, since these *are* that
+     default. */
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.5;
+    letter-spacing: normal;
+    word-spacing: normal;
+    text-align: start;
+}
+
+/* ===========================================================================
+   PANEL OPT-OUT
+   The FAB/panel/etc. must never receive most page-wide accessibility
+   effects (typography, cursor, focus mode...) - amd/src/main.js relocates
+   them to be direct children of <body> on load specifically so they live
+   outside every Moodle page region those effects target (D31), and the
+   `cursor` reset below is a defensive backstop for that (matching
+   _design-reference/a11y-effects.css's own opt-out block).
+
+   Colour filters are applied on <html> (see "Invert / Saturation" below),
+   so they also reach this plugin's own UI. Contrast recolours it through
+   design-token overrides instead, in each body.a11y-contrast-N block. */
+
+/*
+FAB/panel opt-out from page-wide effects.
+
+Styleguide 3.
+*/
+.local-a11y-root * {
+    filter: none !important;
+}
+.local-a11y-root {
+    cursor: auto !important;
+}
+.local-a11y-root button,
+.local-a11y-root [role="button"] {
+    cursor: pointer !important;
+}
+/* D41: toggle-option rows (templates/option_toggle.mustache) are clickable
+   across their whole area via event delegation in amd/src/panel.js, but the
+   outer row deliberately carries no role="button" of its own (would be an
+   axe "nested-interactive" violation - it already wraps a real <button>,
+   the switch). That left every point of the row except the two actual
+   <button>s (switch, help "?") falling through to the `.local-a11y-root *`
+   reset above and showing the default arrow cursor, even though clicking
+   there does toggle the option. Restoring the pointer here is a pure
+   `cursor` fix - it adds no `role`/`tabindex`, so it doesn't reintroduce
+   that a11y violation; stepper rows (which DO carry role="button" directly
+   on `.local-a11y-option`) already got this via the rule above and are
+   just redundantly covered here too. */
+.local-a11y-root .local-a11y-option,
+.local-a11y-root .local-a11y-option * {
+    cursor: pointer !important;
+}
+
+/* ===========================================================================
+   FAB
+   =========================================================================== */
+
+/*
+The floating action button (FAB).
+
+Styleguide 4.
+*/
+.local-a11y-fab {
+    position: fixed;
+    width: 56px;
+    height: 56px;
+    border: 0;
+    padding: 0;
+    background: var(--local-a11y-accent, var(--a11y-accent));
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.16), 0 2px 6px rgba(0, 0, 0, 0.08);
+    transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 200ms ease, filter 150ms ease;
+    z-index: 99990;
+}
+.local-a11y-fab--circle {
+    border-radius: 50%;
+}
+.local-a11y-fab--square {
+    border-radius: 16px;
+}
+/* Drawer panel format hides the FAB: it stays in the DOM (amd/src/main.js
+   needs it) but is visually removed. */
+.local-a11y-fab--hidden {
+    display: none !important;
+}
+.local-a11y-fab--bottom-right {
+    bottom: 24px;
+    right: 24px;
+}
+.local-a11y-fab--bottom-left {
+    bottom: 24px;
+    left: 24px;
+}
+.local-a11y-fab--middle-right {
+    top: 50%;
+    right: 24px;
+    transform: translateY(-50%);
+}
+.local-a11y-fab--middle-left {
+    top: 50%;
+    left: 24px;
+    transform: translateY(-50%);
+}
+.local-a11y-fab:hover {
+    box-shadow: 0 10px 32px rgba(0, 0, 0, 0.22), 0 3px 10px rgba(0, 0, 0, 0.1);
+    filter: brightness(1.08);
+}
+.local-a11y-fab:active {
+    filter: brightness(0.94);
+}
+.local-a11y-fab:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 5px var(--local-a11y-accent, var(--a11y-accent));
+}
+.local-a11y-fab--lifted.local-a11y-fab--bottom-right,
+.local-a11y-fab--lifted.local-a11y-fab--bottom-left {
+    bottom: calc(24px + var(--local-a11y-lift, 0px));
+}
+.local-a11y-fab__icon {
+    display: flex;
+}
+/* The UN accessibility logo (icons::un_accessibility_svg()) themes via
+   currentColor like every other icon, so on the FAB it's already white
+   via .local-a11y-fab's own `color: #fff` - it just gets a touch of
+   breathing room so it isn't flush against the button. */
+.local-a11y-fab__icon--un {
+    border-radius: 50%;
+    padding: 3px;
+}
+.local-a11y-fab__badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--a11y-surface);
+    color: var(--local-a11y-accent, var(--a11y-accent));
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    font-variant-numeric: tabular-nums;
+}
+.local-a11y-fab__badge[hidden] {
+    display: none;
+}
+
+/* ===========================================================================
+   PANEL — overlay (modal/drawer formats only)
+   =========================================================================== */
+
+/*
+Panel overlay (modal/drawer formats only).
+
+Styleguide 5.1.
+*/
+.local-a11y-panel-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.1);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    z-index: 99988;
+}
+.local-a11y-panel-overlay[hidden] {
+    display: none;
+}
+
+/* ===========================================================================
+   PANEL — container
+   =========================================================================== */
+
+/*
+Panel container (popover/drawer/modal formats, density).
+
+Styleguide 5.2.
+*/
+.local-a11y-panel {
+    position: fixed;
+    background: var(--a11y-surface);
+    border: 1px solid var(--a11y-border);
+    box-shadow: var(--a11y-shadow-lg), 0 1px 0 0 rgba(255, 255, 255, 0.6) inset;
+    z-index: 99989;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    font-size: 14px;
+    color: var(--a11y-text);
+}
+.local-a11y-panel[hidden] {
+    display: none;
+}
+
+/* Popover format (default) */
+.local-a11y-panel--popover {
+    width: 380px;
+    max-height: calc(100vh - 120px);
+    border-radius: 18px;
+}
+.local-a11y-panel--popover.local-a11y-panel--bottom-right {
+    bottom: 92px;
+    right: 24px;
+    transform-origin: bottom right;
+}
+.local-a11y-panel--popover.local-a11y-panel--bottom-left {
+    bottom: 92px;
+    left: 24px;
+    transform-origin: bottom left;
+}
+.local-a11y-panel--popover.local-a11y-panel--middle-right {
+    top: 50%;
+    right: 92px;
+    transform: translateY(-50%);
+    transform-origin: right center;
+}
+.local-a11y-panel--popover.local-a11y-panel--middle-left {
+    top: 50%;
+    left: 92px;
+    transform: translateY(-50%);
+    transform-origin: left center;
+}
+
+/* Drawer format */
+.local-a11y-panel--drawer {
+    top: 0;
+    right: 0;
+    bottom: 0;
+    /* stylelint-disable-next-line csstree/validator -- width: min() is
+       standard, broadly-supported CSS (Values and Units L4); css-tree's
+       bundled property-value grammar just hasn't been updated for it.
+       Compliance audit finding, fixed: this used to be min(400px, 100vw) -
+       `100vw` is defined to always equal the *initial* viewport width,
+       which on platforms/browsers that reserve room for a vertical
+       scrollbar is wider than the actual visible/usable width
+       (document.documentElement.clientWidth). Live-measured (WebDriver,
+       audit/04-conformidade.md): at a ~325px-wide viewport, this panel
+       rendered 340px wide and clipped ~15px off-screen, contributing to
+       horizontal scroll - exactly what WCAG 2.2 SC 1.4.10 (Reflow) says
+       must not happen. `100%` here resolves against the actual containing
+       block (the real visible viewport for this fixed-position element),
+       not the scrollbar-inclusive one `100vw` always reports. */
+    width: min(400px, 100%);
+    max-height: 100vh;
+    border-radius: 0;
+    border-top: 0;
+    border-right: 0;
+    border-bottom: 0;
+}
+
+/* Modal format */
+.local-a11y-panel--modal {
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    /* stylelint-disable-next-line csstree/validator -- see the drawer-format
+       width: min() comment above; same tooling limitation, not a real bug. */
+    width: min(520px, calc(100vw - 32px));
+    max-height: calc(100vh - 64px);
+    border-radius: 18px;
+}
+
+/*
+Mobile: the panel is always drawer-style, regardless of the admin-configured
+local_a11y/panelformat (popover/drawer/modal is a desktop-only choice -
+below Moodle Boost's own nav-collapse breakpoint there isn't room to float
+a centered/anchored panel). !important is needed because this has to beat
+the more specific popover position-variant selectors above
+(.local-a11y-panel--popover.local-a11y-panel--bottom-right etc.), which
+would otherwise outrank a single-class rule regardless of source order;
+amd/src/panel.js mirrors this same breakpoint so the open/close behaviour
+(overlay, FAB hiding) matches the visuals here even when the configured
+format is popover or modal.
+
+Styleguide 5.2.1.
+*/
+@media (max-width: 767.98px) {
+    .local-a11y-panel--popover,
+    .local-a11y-panel--modal {
+        top: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        left: auto !important;
+        /* stylelint-disable-next-line csstree/validator -- see the
+           drawer-format width: min() comment further up this file (same
+           compliance audit fix: 100vw -> 100% for SC 1.4.10 reflow). */
+        width: min(400px, 100%) !important;
+        max-height: 100vh !important;
+        border-radius: 0 !important;
+        border-top: 0 !important;
+        border-right: 0 !important;
+        border-bottom: 0 !important;
+        transform: none !important;
+        transform-origin: initial !important;
+    }
+}
+
+/* Density (local_a11y/density admin setting).
+   The original prototype's density only ever changed row padding by 3px
+   (8/10 -> 11/12 -> 14/12) plus a 1px row-gap and hiding descriptions in
+   Compact - real, but subtle enough that admins reported "changing it
+   doesn't seem to do anything" (QA feedback). Widened to also scale icon
+   size, the gap between rows and the label/description font-size, so all
+   3 levels read as clearly different panels, not just a few px of
+   padding. */
+.local-a11y-panel--density-compact .local-a11y-option {
+    padding: 6px 10px;
+}
+.local-a11y-panel--density-regular .local-a11y-option {
+    padding: 11px 12px;
+}
+.local-a11y-panel--density-comfortable .local-a11y-option {
+    padding: 16px 14px;
+}
+.local-a11y-panel--density-compact .local-a11y-option__desc {
+    display: none;
+}
+
+.local-a11y-panel--density-compact .local-a11y-category__body {
+    gap: 0;
+}
+.local-a11y-panel--density-regular .local-a11y-category__body {
+    gap: 2px;
+}
+.local-a11y-panel--density-comfortable .local-a11y-category__body {
+    gap: 6px;
+}
+
+.local-a11y-panel--density-compact .local-a11y-option__icon {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+}
+.local-a11y-panel--density-regular .local-a11y-option__icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+}
+.local-a11y-panel--density-comfortable .local-a11y-option__icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+}
+
+.local-a11y-panel--density-compact .local-a11y-option__label {
+    font-size: 12.5px;
+}
+.local-a11y-panel--density-regular .local-a11y-option__label {
+    font-size: 13.5px;
+}
+.local-a11y-panel--density-comfortable .local-a11y-option__label {
+    font-size: 14.5px;
+}
+.local-a11y-panel--density-comfortable .local-a11y-option__desc {
+    font-size: 12px;
+}
+
+/* ===========================================================================
+   PANEL — header
+   =========================================================================== */
+
+/*
+Panel header (badge, titles, reset/close buttons).
+
+Styleguide 5.3.
+*/
+.local-a11y-panel__header {
+    position: relative;
+    padding: 18px 20px 14px;
+    border-bottom: 1px solid var(--a11y-surface-subtle);
+    background: var(--a11y-surface);
+}
+.local-a11y-panel__header-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.local-a11y-panel__badge {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    flex-shrink: 0;
+    background: color-mix(in srgb, var(--local-a11y-accent, var(--a11y-accent)) 14%, transparent);
+    color: var(--local-a11y-accent, var(--a11y-accent));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.local-a11y-panel__titles {
+    flex: 1;
+    min-width: 0;
+}
+.local-a11y-panel__title {
+    display: block;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--a11y-text);
+    letter-spacing: -0.01em;
+}
+.local-a11y-panel__subtitle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--a11y-text-muted);
+    margin-top: 1px;
+}
+.local-a11y-panel__subtitle--active::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    background: var(--a11y-success);
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+.local-a11y-iconbutton {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    flex-shrink: 0;
+    border: 1px solid var(--a11y-border);
+    background: var(--a11y-surface);
+    color: var(--a11y-text-muted);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 150ms ease;
+    min-width: 24px;
+    min-height: 24px;
+}
+.local-a11y-iconbutton:hover {
+    background: var(--a11y-surface-subtle);
+    color: var(--a11y-text);
+}
+
+/* Single fixed reset button in the header row (see DECISIONS.md D23) -
+   always rendered, never hidden/shown, so the header has a constant
+   height. Disabled+dimmed by default; when something is active, coloured
+   with the configured accent, or with the active profile's own tone
+   colours specifically (set as inline custom properties by
+   amd/src/panel.js::renderActiveProfile() straight onto this button,
+   falling back to the plain accent below when no profile - just an
+   individual option - is active). */
+.local-a11y-panel__reset-icon:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+.local-a11y-panel__reset-icon--active {
+    background: var(--local-a11y-tone-bg, var(--a11y-accent-soft));
+    border-color: var(--local-a11y-tone-border, var(--local-a11y-accent, var(--a11y-accent)));
+    color: var(--local-a11y-tone-icon, var(--local-a11y-accent, var(--a11y-accent)));
+}
+.local-a11y-panel__reset-icon--active:hover {
+    background: var(--local-a11y-tone-bg, var(--a11y-accent-soft));
+    color: var(--local-a11y-tone-icon, var(--local-a11y-accent, var(--a11y-accent)));
+}
+
+/* ===========================================================================
+   PANEL — body / search
+   =========================================================================== */
+
+/*
+Panel body and search box.
+
+Styleguide 5.4.
+*/
+.local-a11y-panel__body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(0, 0, 0, .15) transparent;
+}
+.local-a11y-panel__body::-webkit-scrollbar {
+    width: 8px;
+}
+.local-a11y-panel__body::-webkit-scrollbar-track {
+    background: transparent;
+    margin: 2px;
+}
+.local-a11y-panel__body::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, .15);
+    border-radius: 4px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+}
+.local-a11y-panel__body::-webkit-scrollbar-thumb:hover {
+    background: rgba(0, 0, 0, .25);
+    border: 2px solid transparent;
+    background-clip: content-box;
+}
+.local-a11y-panel__search {
+    margin: 14px 20px 8px;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 12px;
+    background: var(--a11y-surface-subtle);
+    border: 1px solid transparent;
+    border-radius: 10px;
+}
+.local-a11y-panel__search-icon {
+    /* Compliance audit finding, fixed: --a11y-text-hint measures 2.54:1 on
+       white (live-measured, audit/04-conformidade.md) - below the 3:1
+       minimum for non-text UI components (WCAG 2.2 SC 1.4.11). Same class
+       of bug the comment on .local-a11y-option__desc below already found
+       and fixed via axe-core; --a11y-text-muted (~4.8:1) is that same
+       already-audited fix, applied here too. */
+    color: var(--a11y-text-muted);
+    display: flex;
+    flex-shrink: 0;
+}
+.local-a11y-panel__search-input {
+    flex: 1;
+    border: 0;
+    background: transparent;
+    outline: 0;
+    font-size: 13px;
+    color: var(--a11y-text);
+    font-family: inherit;
+    min-width: 0;
+}
+.local-a11y-panel__search-clear {
+    border: 0;
+    background: transparent;
+    /* Compliance audit finding, fixed: see .local-a11y-panel__search-icon
+       above - same 2.54:1-on-white contrast failure, same fix. */
+    color: var(--a11y-text-muted);
+    cursor: pointer;
+    padding: 0;
+    display: flex;
+    min-width: 24px;
+    min-height: 24px;
+    align-items: center;
+    justify-content: center;
+}
+.local-a11y-panel__search-clear[hidden] {
+    display: none;
+}
+
+/* ===========================================================================
+   PANEL — sections / profiles
+   =========================================================================== */
+
+/*
+Panel sections and profile preset cards.
+
+Styleguide 5.5.
+*/
+.local-a11y-panel__section {
+    padding: 6px 20px 4px;
+}
+/* A <button> (see amd/src/panel.js toggleProfiles) - reset its native
+   button chrome the same way .local-a11y-category__header does, on top of
+   the section heading's own existing layout below. */
+.local-a11y-panel__section-heading {
+    width: 100%;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    font-family: inherit;
+    padding: 10px 0 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+}
+.local-a11y-panel__section-heading-icon {
+    color: var(--a11y-text-secondary);
+    display: flex;
+}
+.local-a11y-panel__section-heading-text {
+    flex: 1;
+    min-width: 0;
+}
+.local-a11y-panel__section-heading-label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--a11y-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+.local-a11y-panel__section-heading-sublabel {
+    display: block;
+    font-size: 11.5px;
+    color: var(--a11y-text-muted);
+    margin-top: 1px;
+}
+/* Chevron rotation, same mechanic/markup as .local-a11y-category__chevron
+   (reused class) - just keyed off this heading's own aria-expanded instead
+   of the category header's. */
+.local-a11y-panel__section-heading[aria-expanded="true"] .local-a11y-category__chevron {
+    transform: rotate(0deg);
+}
+.local-a11y-panel__section-heading[aria-expanded="false"] .local-a11y-category__chevron {
+    transform: rotate(-90deg);
+}
+
+.local-a11y-profile-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 18px;
+}
+.local-a11y-profile-card {
+    position: relative;
+    padding: 10px 8px;
+    border-radius: 12px;
+    border: 1px solid var(--a11y-border);
+    background: var(--a11y-surface);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    transition: all 150ms ease;
+    text-align: center;
+    min-height: 78px;
+    font-family: inherit;
+}
+.local-a11y-profile-card:hover {
+    border-color: var(--a11y-border-strong);
+    background: var(--a11y-surface-hover);
+}
+.local-a11y-profile-card__icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: var(--local-a11y-tone-bg);
+    color: var(--local-a11y-tone-icon);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.local-a11y-profile-card__label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--a11y-text);
+    line-height: 1.2;
+}
+.local-a11y-profile-card__check {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--local-a11y-tone-icon);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.local-a11y-profile-card__check[hidden] {
+    display: none;
+}
+.local-a11y-profile-card--active {
+    border: 1.5px solid var(--local-a11y-tone-icon);
+    background: var(--local-a11y-tone-bg);
+}
+.local-a11y-profile-card--active .local-a11y-profile-card__icon {
+    background: var(--a11y-surface);
+}
+.local-a11y-profile-card--active .local-a11y-profile-card__label {
+    color: var(--local-a11y-tone-text);
+}
+
+/* ===========================================================================
+   PANEL — categories / options
+   =========================================================================== */
+
+/*
+Panel categories and option rows (toggle/stepper).
+
+Styleguide 5.6.
+*/
+.local-a11y-panel__categories {
+    padding: 4px 20px 12px;
+}
+.local-a11y-category {
+    margin-bottom: 6px;
+}
+.local-a11y-category__header {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 10px 10px;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    color: var(--a11y-text-tertiary);
+    text-align: left;
+    border-radius: 8px;
+    font-family: inherit;
+    min-height: 24px;
+}
+.local-a11y-category__icon {
+    color: var(--a11y-text-secondary);
+    display: flex;
+}
+.local-a11y-category__label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--a11y-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    flex: 1;
+}
+.local-a11y-category__count {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--local-a11y-accent, var(--a11y-accent));
+    background: color-mix(in srgb, var(--local-a11y-accent, var(--a11y-accent)) 14%, transparent);
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-variant-numeric: tabular-nums;
+    display: inline-flex;
+    align-items: center;
+}
+/* Its box (15px line-height + 4px padding = 19px) is taller than the rest
+   of the header row, so a plain [hidden] (display:none) would let the
+   category header grow the moment a category's first option becomes
+   active - pushing every row below it down by that difference, which
+   reads as a "jump" (this is the actual mechanism behind the option-row
+   displacement this was meant to fix; .local-a11y-option's own border was
+   already always reserved at a constant 1px, see its rule below).
+   Overriding [hidden]'s default display:none keeps the box (and the
+   header's height) constant regardless of state; visibility:hidden hides
+   it visually and from the accessibility tree same as display:none would.
+   !important needed: Bootstrap's own reboot sets a blanket
+   `[hidden] { display: none !important; }`, which would otherwise beat
+   this rule regardless of our higher selector specificity. */
+.local-a11y-category__count[hidden] {
+    display: inline-flex !important;
+    visibility: hidden;
+}
+.local-a11y-category__chevron {
+    /* Compliance audit finding, fixed: see .local-a11y-panel__search-icon
+       above - same 2.54:1-on-white contrast failure, same fix. */
+    color: var(--a11y-text-muted);
+    display: flex;
+    transition: transform 200ms ease;
+}
+.local-a11y-category__header[aria-expanded="true"] .local-a11y-category__chevron {
+    transform: rotate(0deg);
+}
+.local-a11y-category__header[aria-expanded="false"] .local-a11y-category__chevron {
+    transform: rotate(-90deg);
+}
+.local-a11y-category__body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-bottom: 8px;
+}
+.local-a11y-category__body[hidden] {
+    display: none;
+}
+
+.local-a11y-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    /* Border is always 1px, even inactive (transparent) - --active below only
+     ever changes border-color, never border-width, so toggling an option
+     never resizes its own row. The row-jump this was meant to fix actually
+     came from .local-a11y-category__count above (its box is taller than
+     the rest of the header, so it grew the header when a category's first
+     option went active) and, separately, from the readable/dyslexic-font
+     effects reaching into the panel's own text further down - see both. */
+    border: 1px solid transparent;
+    transition: all 150ms ease;
+}
+.local-a11y-option:hover {
+    background: var(--a11y-surface-hover);
+}
+.local-a11y-option--active {
+    background: color-mix(in srgb, var(--local-a11y-accent, var(--a11y-accent)) 6%, transparent);
+    border-color: color-mix(in srgb, var(--local-a11y-accent, var(--a11y-accent)) 20%, transparent);
+}
+.local-a11y-option--active:hover {
+    background: color-mix(in srgb, var(--local-a11y-accent, var(--a11y-accent)) 6%, transparent);
+}
+/* Moodle core styles every [role="button"] (which .local-a11y-option is)
+   with a focus ring on plain :focus, not just :focus-visible - so mouse
+   clicks show it too, not only keyboard nav. For the 7 stepper options
+   (Text Size, Line Height, Text Spacing, Contrast,
+   Color Adjustment, Saturation, Cursor) re-clicking while already active cycles
+   to another level without otherwise changing much about the row, so that
+   ring reappearing read as an odd little flash; amd/src/panel.js now
+   flashes the background instead (see .local-a11y-option--pulse below).
+   Suppressing it only for :not(:focus-visible) - i.e. only when focus
+   didn't come from the keyboard - keeps the real keyboard focus indicator
+   intact (WCAG 2.4.7). */
+.local-a11y-option[data-kind="stepper"]:focus:not(:focus-visible) {
+    box-shadow: none;
+}
+
+/* Face Navigation HUD's loading-spinner icon (templates/face_hud_loading.mustache).
+   Lives here, not injected via a <style> tag in the template, both because
+   it's static/global (no reason to re-declare it per render) and because
+   moodle-plugin-ci's mustache lint renders each template's markup inside a
+   full HTML document and validates it - a <style> element is not valid as
+   a child of <body> there, which a plain innerHTML string never surfaced
+   until this became a real .mustache template (issue #5/D106). */
+@keyframes local-a11y-face-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes local-a11y-option-pulse {
+    0%,
+    100% {
+        background: color-mix(in srgb, var(--local-a11y-accent, var(--a11y-accent)) 6%, transparent);
+    }
+    40% {
+        background: color-mix(in srgb, var(--local-a11y-accent, var(--a11y-accent)) 28%, transparent);
+    }
+}
+.local-a11y-option--pulse {
+    animation: local-a11y-option-pulse 350ms ease;
+}
+/* Options that have a help block wrap their children (the block goes on its
+   own line below the icon / text / switch row). */
+.local-a11y-option--has-help {
+    flex-wrap: wrap;
+}
+/* Help toggle button "?" */
+.local-a11y-help-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1.5px solid var(--a11y-border-strong);
+    background: transparent;
+    color: var(--a11y-text-secondary);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color 120ms, color 120ms;
+    font-family: inherit;
+}
+.local-a11y-help-btn:hover,
+.local-a11y-help-btn[aria-expanded="true"] {
+    border-color: var(--local-a11y-accent, var(--a11y-accent));
+    color: var(--local-a11y-accent, var(--a11y-accent));
+}
+/* Expandable help block */
+.local-a11y-help-block {
+    flex: 0 0 100%; /* full-width on its own flex line */
+    background: var(--a11y-surface-subtle);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--a11y-text-secondary);
+    line-height: 1.5;
+}
+.local-a11y-help-intro {
+    margin: 0 0 6px;
+    font-weight: 500;
+    color: var(--a11y-text);
+}
+.local-a11y-help-list {
+    margin: 0;
+    padding-left: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+.local-a11y-help-list li code {
+    font-family: monospace;
+    font-size: 11px;
+    background: var(--a11y-surface);
+    border: 1px solid var(--a11y-border);
+    border-radius: 4px;
+    padding: 1px 4px;
+}
+/* D52: a row forced active by another option (hideImages while focusMode
+   is at level 3) - switch stays visibly "on" (its [aria-pressed="true"]
+   background rule further down still applies) but disabled, with a
+   one-line explanatory note on its own line, same wrap mechanism as the
+   help block above but its own class: overloading --has-help for a row
+   that has no help button would be a misleading class name to read later. */
+.local-a11y-option--forced {
+    cursor: default;
+}
+.local-a11y-option--has-note {
+    flex-wrap: wrap;
+}
+.local-a11y-switch:disabled {
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+.local-a11y-option__forced-note {
+    flex: 0 0 100%;
+    font-size: 11.5px;
+    font-style: italic;
+    color: var(--a11y-text-muted);
+    margin-top: 2px;
+    line-height: 1.3;
+}
+.local-a11y-option__icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--a11y-surface-subtle);
+    color: var(--a11y-text-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 150ms ease;
+}
+.local-a11y-option--active .local-a11y-option__icon {
+    background: var(--local-a11y-accent, var(--a11y-accent));
+    color: #fff;
+}
+.local-a11y-option__text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+.local-a11y-option__label {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--a11y-text);
+    letter-spacing: -0.005em;
+}
+/* --a11y-text-hint (#9ca3af) fails WCAG AA contrast at this font size (axe:
+   color-contrast) - use --a11y-text-muted (#6b7280, ~4.8:1 on white) instead. */
+.local-a11y-option__desc {
+    font-size: 11.5px;
+    color: var(--a11y-text-muted);
+    margin-top: 1px;
+    line-height: 1.3;
+}
+
+.local-a11y-switch {
+    width: 36px;
+    height: 20px;
+    border-radius: 999px;
+    border: 0;
+    cursor: pointer;
+    padding: 0;
+    position: relative;
+    flex-shrink: 0;
+    /* Compliance audit finding, fixed: the previous hardcoded #d4d4d8 (this
+       option's default/"off" track colour) measured 1.48:1 against the
+       panel's white background (live-measured, audit/04-conformidade.md) -
+       well below the 3:1 minimum for non-text UI component state (WCAG 2.2
+       SC 1.4.11), with no border/box-shadow to compensate. Reusing
+       --a11y-text-muted here (already contrast-audited for text use
+       elsewhere in this file, ~4.8:1 on white in the default theme) instead
+       of inventing a new colour. */
+    background: var(--a11y-text-muted);
+    transition: background 200ms ease;
+    margin-right: 12px;
+}
+.local-a11y-switch[aria-pressed="true"] {
+    background: var(--local-a11y-accent, var(--a11y-accent));
+}
+.local-a11y-switch__thumb {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--a11y-surface);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+    transition: left 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.local-a11y-switch[aria-pressed="true"] .local-a11y-switch__thumb {
+    left: 18px;
+}
+
+.local-a11y-stepper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    margin-right: 12px;
+}
+.local-a11y-stepper__label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--a11y-text-muted);
+    min-width: 56px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+.local-a11y-option--active .local-a11y-stepper__label {
+    color: var(--local-a11y-accent, var(--a11y-accent));
+}
+.local-a11y-stepper__dots {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+}
+.local-a11y-stepper__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--a11y-border);
+    transition: all 200ms ease;
+}
+.local-a11y-stepper__dot--active {
+    width: 14px;
+    background: var(--local-a11y-accent, var(--a11y-accent));
+}
+.local-a11y-stepper__dot:first-child:not(.local-a11y-stepper__dot--active) {
+    background: #a1a1aa;
+}
+
+/* ===========================================================================
+   PANEL — footer
+   =========================================================================== */
+
+/*
+Panel footer.
+
+Styleguide 5.7.
+*/
+.local-a11y-panel__footer {
+    padding: 12px 20px;
+    border-top: 1px solid var(--a11y-surface-subtle);
+    background: var(--a11y-surface-hover);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.local-a11y-panel__footer-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+.local-a11y-panel__footer-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--a11y-text);
+    line-height: 1.2;
+}
+.local-a11y-panel__footer-kbd {
+    font-size: 10px;
+    font-family: inherit;
+    color: var(--a11y-text-muted);
+    background: var(--a11y-surface);
+    border: 1px solid var(--a11y-border);
+    border-radius: 4px;
+    padding: 2px 5px;
+    white-space: nowrap;
+}
+
+/* ===========================================================================
+   SCREEN READER (TTS) overlay pill  &  VIRTUAL KEYBOARD  (see M5)
+   =========================================================================== */
+
+/*
+Screen reader (TTS) status pill and on-screen virtual keyboard.
+
+Styleguide 6.
+*/
+.local-a11y-sr-pill {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%);
+    z-index: 99986;
+    background: var(--a11y-surface);
+    border: 1px solid var(--a11y-border);
+    border-radius: 999px;
+    box-shadow: 0 10px 30px -8px rgba(0, 0, 0, 0.2), 0 4px 10px rgba(0, 0, 0, 0.06);
+    padding: 10px 16px 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--a11y-text);
+    max-width: 480px;
+}
+.local-a11y-sr-pill[hidden] {
+    display: none;
+}
+.local-a11y-sr-pill__icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: color-mix(in srgb, var(--local-a11y-accent, var(--a11y-accent)) 18%, transparent);
+    color: var(--local-a11y-accent, var(--a11y-accent));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.local-a11y-sr-pill__hint {
+    color: var(--a11y-text-secondary);
+}
+.local-a11y-sr-pill__title {
+    font-weight: 600;
+    font-size: 12px;
+}
+.local-a11y-sr-pill__text {
+    font-size: 11.5px;
+    color: var(--a11y-text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 280px;
+}
+.local-a11y-sr-pill__stop {
+    border: 0;
+    background: #fee2e2;
+    color: #b91c1c;
+    font-weight: 600;
+    font-size: 11.5px;
+    border-radius: 999px;
+    padding: 6px 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 24px;
+}
+
+.local-a11y-vk {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 99982;
+    background: var(--a11y-surface-subtle);
+    border-top: 1px solid #e2e2e5;
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.08);
+    padding: 10px 14px 14px;
+}
+.local-a11y-vk[hidden] {
+    display: none;
+}
+.local-a11y-vk__status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 12px;
+    color: var(--a11y-text-secondary);
+}
+.local-a11y-vk__status-icon {
+    color: var(--local-a11y-accent, var(--a11y-accent));
+    display: flex;
+}
+.local-a11y-vk__status-target {
+    font-weight: 600;
+    color: var(--a11y-text);
+}
+.local-a11y-vk__rows {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-width: 760px;
+    margin: 0 auto;
+}
+.local-a11y-vk__row {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+}
+.local-a11y-vk__key {
+    border: 1px solid var(--a11y-border);
+    background: var(--a11y-surface);
+    color: var(--a11y-text);
+    cursor: pointer;
+    border-radius: 9px;
+    font-family: inherit;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 100ms ease;
+    flex-shrink: 0;
+    width: 40px;
+    height: 42px;
+    font-size: 14px;
+}
+.local-a11y-vk__key:hover {
+    background: var(--a11y-surface-subtle);
+}
+.local-a11y-vk__key--wide {
+    width: 52px;
+}
+.local-a11y-vk__key--small {
+    width: 34px;
+    height: 34px;
+    font-size: 12px;
+}
+/* Keys shrink to fit narrow screens and high zoom instead of being cut off. */
+.local-a11y-vk {
+    max-height: 60vh;
+    overflow-y: auto;
+}
+.local-a11y-vk .local-a11y-vk__row .local-a11y-vk__key {
+    flex: 0 1 40px;
+    min-width: 0;
+    padding: 0;
+}
+.local-a11y-vk .local-a11y-vk__row .local-a11y-vk__key--wide {
+    flex-basis: 52px;
+}
+.local-a11y-vk .local-a11y-vk__row .local-a11y-vk__key--small {
+    flex-basis: 34px;
+}
+
+@media (max-width: 480px) {
+    .local-a11y-vk__row,
+    .local-a11y-vk__rows {
+        gap: 3px;
+    }
+}
+.local-a11y-vk__key--active {
+    border: 1.5px solid var(--local-a11y-accent, var(--a11y-accent));
+    color: var(--local-a11y-accent, var(--a11y-accent));
+    background: color-mix(in srgb, var(--local-a11y-accent, var(--a11y-accent)) 14%, transparent);
+}
+.local-a11y-vk__space {
+    flex: 1;
+    max-width: 360px;
+    height: 42px;
+    border-radius: 9px;
+    border: 1px solid var(--a11y-border);
+    background: var(--a11y-surface);
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 12.5px;
+    color: var(--a11y-text-secondary);
+    font-weight: 500;
+}
+
+/* ===========================================================================
+   READING GUIDE / MASK
+   Both track the mouse's Y position across the *full* viewport width
+   (left:0; right:0), so whenever the cursor happens to be near the
+   FAB/panel's own corner, the guide line or a mask bar would otherwise
+   pass right over them. z-index used to put both above the FAB (99990)/
+   panel (99989)/overlay (99988) - visually correct for page content (the
+   whole point of the feature), but also drew over our own chrome, which
+   the user reported as unwanted overlap. pointer-events:none (kept)
+   already meant clicks always passed through to the FAB/panel
+   underneath regardless - this was a paint-order-only problem. Lowered
+   below the FAB/panel/overlay stack (which now always paints on top
+   in the small rectangle they occupy) while staying above sr-pill/vk,
+   preserving the guide-above-mask relative order the two already had. */
+
+/*
+Reading guide line and reading mask.
+
+Styleguide 7.
+*/
+.local-a11y-reading-guide {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--a11y-guide-color, #3b82f6);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--a11y-guide-color, #3b82f6) 60%, transparent);
+    pointer-events: none;
+    z-index: 99985;
+    transform: translateY(-100px);
+}
+.local-a11y-reading-mask-top,
+.local-a11y-reading-mask-bottom {
+    position: fixed;
+    left: 0;
+    right: 0;
+    background: rgba(0, 0, 0, 0.62);
+    pointer-events: none;
+    z-index: 99984;
+}
+.local-a11y-reading-mask-top {
+    top: 0;
+    height: 0;
+}
+.local-a11y-reading-mask-bottom {
+    bottom: 0;
+    height: 0;
+}
+
+/* ===========================================================================
+   TOOLTIPS (amd/src/tooltips.js) — dark bubble + arrow, replaces the
+   browser's native title tooltip while the option is active (see D29).
+   =========================================================================== */
+
+/*
+Custom tooltip bubble.
+
+Styleguide 8.
+*/
+.local-a11y-tooltip {
+    position: fixed;
+    max-width: 260px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: #18181b;
+    color: #fff;
+    font-size: 12.5px;
+    line-height: 1.4;
+    font-weight: 500;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+    pointer-events: none;
+    z-index: 99999;
+}
+.local-a11y-tooltip::after {
+    content: '';
+    position: absolute;
+    left: var(--local-a11y-tooltip-arrow-left, 50%);
+    width: 8px;
+    height: 8px;
+    background: #18181b;
+    transform: translateX(-50%) rotate(45deg);
+    border-radius: 1px;
+}
+/* Default: bubble above the target, arrow on its bottom edge pointing down. */
+.local-a11y-tooltip::after {
+    bottom: -4px;
+}
+/* Flipped below the target (not enough room above): arrow on the top edge. */
+.local-a11y-tooltip--below::after {
+    top: -4px;
+    bottom: auto;
+}
+
+/* ===========================================================================
+   REDUCED MOTION / COLOR SCHEME
+   =========================================================================== */
+
+/*
+Reduced motion and OS colour-scheme support.
+
+Styleguide 9.
+*/
+@media (prefers-reduced-motion: reduce) {
+    /* D39: .moodle-shell (the prototype's own single page-wrapper mock,
+     _design-reference/a11y-panel.jsx) removed from this list - our plugin
+     never creates an element with that class in real Moodle, so it never
+     matched anything here; harmless (an inert selector), but dead. */
+    .local-a11y-fab,
+    .local-a11y-panel,
+    .local-a11y-switch__thumb,
+    .local-a11y-stepper__dot,
+    .local-a11y-category__chevron,
+    .local-a11y-option {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+
+/* ===========================================================================
+   PAGE EFFECTS — applied via <body class="a11y-*">, scoped to Moodle's page
+   regions so the FAB/panel (outside those regions) are never affected.
+   Verbatim behaviour port of _design-reference/a11y-effects.css.
+   =========================================================================== */
+
+/*
+Page effects applied via body.a11y-* classes.
+
+Styleguide 10.
+*/
+#page,
+#page-content,
+.navbar,
+.drawer,
+footer#page-footer {
+    transition: filter 200ms ease, background-color 200ms ease, color 200ms ease;
+}
+
+/* Typography
+   The FAB/panel live inside #page (the before_footer_html_generation hook
+   renders them into #region-main, despite the name), so all of the rules
+   below would otherwise also reach into our own chrome (D24/D26) -
+   :not(.local-a11y-root, .local-a11y-root *) keeps each source selector
+   from ever matching a FAB/panel descendant in the first place.
+   Icon fonts (FontAwesome - iconsystem::FONTAWESOME, <i class="icon fa
+   fa-*">, used throughout Moodle core/Boost) are glyphs selected *by*
+   font-family, not text - forcing a different font-family onto them swaps
+   the glyph out entirely (garbled/blank icons) instead of just changing
+   how text renders. Excluded the same way as the FAB/panel, via
+   .icon/.fa/[class*="fa-"] (covers fa/fas/far/fab/fal/fad + any fa-*
+   modifier) on top of the existing exclusion. */
+
+/*
+Readable Font and Dyslexic Font typography effects.
+
+Styleguide 10.1.
+*/
+body.a11y-readable-font #page,
+body.a11y-readable-font #page *:not(.local-a11y-root, .local-a11y-root *, .icon, .fa, [class*="fa-"]),
+body.a11y-readable-font .navbar,
+body.a11y-readable-font .navbar *:not(.icon, .fa, [class*="fa-"]),
+body.a11y-readable-font :is(.modal-dialog, .popover, .dropdown-menu),
+body.a11y-readable-font .drawer-left,
+body.a11y-readable-font :is(.modal-dialog, .popover, .dropdown-menu) *:not(.icon, .fa, [class*="fa-"]),
+body.a11y-readable-font .drawer-left *:not(.icon, .fa, [class*="fa-"]),
+body.a11y-readable-font .drawer-right,
+body.a11y-readable-font .drawer-right *:not(.icon, .fa, [class*="fa-"]),
+body.a11y-readable-font footer#page-footer,
+body.a11y-readable-font footer#page-footer *:not(.icon, .fa, [class*="fa-"]) {
+    font-family: 'Atkinson Hyperlegible', system-ui, sans-serif !important;
+}
+/* Dyslexia-Friendly Font (D75): grew from a single-font toggle into a 2-level
+   stepper (1 = Lexend, 2 = OpenDyslexic) so the user can pick between two
+   fonts researched for dyslexia, instead of only ever getting Lexend - see
+   DECISIONS.md D75. Each level gets its own font-family rule; the
+   font-weight/letter-spacing boost that Lexend needs (see the comment near
+   its @font-face block on why 600, not 700) does not apply to OpenDyslexic
+   (a static face with a real 700 weight of its own, no boost needed). */
+body.a11y-font-variant-1 #page,
+body.a11y-font-variant-1 #page *:not(.local-a11y-root, .local-a11y-root *, .icon, .fa, [class*="fa-"]),
+body.a11y-font-variant-1 .navbar,
+body.a11y-font-variant-1 .navbar *:not(.icon, .fa, [class*="fa-"]),
+body.a11y-font-variant-1 :is(.modal-dialog, .popover, .dropdown-menu),
+body.a11y-font-variant-1 .drawer-left,
+body.a11y-font-variant-1 :is(.modal-dialog, .popover, .dropdown-menu) *:not(.icon, .fa, [class*="fa-"]),
+body.a11y-font-variant-1 .drawer-left *:not(.icon, .fa, [class*="fa-"]),
+body.a11y-font-variant-1 .drawer-right,
+body.a11y-font-variant-1 .drawer-right *:not(.icon, .fa, [class*="fa-"]),
+body.a11y-font-variant-1 footer#page-footer,
+body.a11y-font-variant-1 footer#page-footer *:not(.icon, .fa, [class*="fa-"]) {
+    font-family: 'Lexend', 'Comic Sans MS', system-ui, sans-serif !important;
+    font-weight: 500 !important;
+    letter-spacing: 0.02em !important;
+}
+body.a11y-font-variant-2 #page,
+body.a11y-font-variant-2 #page *:not(.local-a11y-root, .local-a11y-root *, .icon, .fa, [class*="fa-"]),
+body.a11y-font-variant-2 .navbar,
+body.a11y-font-variant-2 .navbar *:not(.icon, .fa, [class*="fa-"]),
+body.a11y-font-variant-2 :is(.modal-dialog, .popover, .dropdown-menu),
+body.a11y-font-variant-2 .drawer-left,
+body.a11y-font-variant-2 :is(.modal-dialog, .popover, .dropdown-menu) *:not(.icon, .fa, [class*="fa-"]),
+body.a11y-font-variant-2 .drawer-left *:not(.icon, .fa, [class*="fa-"]),
+body.a11y-font-variant-2 .drawer-right,
+body.a11y-font-variant-2 .drawer-right *:not(.icon, .fa, [class*="fa-"]),
+body.a11y-font-variant-2 footer#page-footer,
+body.a11y-font-variant-2 footer#page-footer *:not(.icon, .fa, [class*="fa-"]) {
+    font-family: 'OpenDyslexic', 'Comic Sans MS', system-ui, sans-serif !important;
+}
+
+/* :not(.local-a11y-root, .local-a11y-root *) on every selector below keeps
+   these 5 effects (like readable/dyslexic-font above) from reaching into
+   the FAB/panel - all of them directly match panel descendants (spans,
+   buttons, [role="button"], the universal `*` for line-height), so unlike
+   D24's readable/dyslexic-font fix (which had to fight the cascade with a
+   same-specificity/later-wins override, since #page's own font-size only
+   leaked via *inheritance*, not a direct match), here it's simplest to
+   just stop the source selector from ever matching the panel in the first
+   place - no cascade tie needed. text-size isn't listed here: it only
+   sets font-size on #page itself (inherited from there), and
+   .local-a11y-panel already declares its own font-size, which breaks that
+   inheritance chain before it reaches any panel descendant. */
+/* Highlights (Titles/Links/Buttons)
+   Each independently admin-configurable (local_a11y/highlighttitlescolor,
+   /highlightlinkscolor, /highlightbuttonscolor - three separate
+   --a11y-highlight-{titles,links,buttons}-color custom properties, set on
+   :root by renderer.php::render_head_html()), not one colour doing triple
+   duty. Titles/Buttons never derive text colour from theirs (only
+   background tint/outline) - forcing a readable text colour against a
+   background tint would need to know whether the admin's chosen colour is
+   light or dark, which a plain hex admin setting can't tell us. Links is
+   the one exception (explicit product decision): its colour *is* the link
+   text colour too, same as the underline - there's no background tint
+   sitting behind the text in the constant (non-hover) state here, so the
+   light/dark contrast risk above doesn't apply the same way; only the
+   :hover/:focus-visible background tint could still clash with it on an
+   unlucky admin colour choice. */
+
+/*
+Highlight Titles/Links/Buttons (independently admin-configurable colours).
+
+Styleguide 10.2.
+*/
+body.a11y-highlight-titles #page h1:not(.local-a11y-root, .local-a11y-root *),
+body.a11y-highlight-titles #page h2:not(.local-a11y-root, .local-a11y-root *),
+body.a11y-highlight-titles #page h3:not(.local-a11y-root, .local-a11y-root *),
+body.a11y-highlight-titles .navbar h1,
+body.a11y-highlight-titles .navbar h2,
+body.a11y-highlight-titles .navbar h3,
+body.a11y-highlight-titles :is(.modal-dialog, .popover, .dropdown-menu) h1,
+body.a11y-highlight-titles .drawer-left h1,
+body.a11y-highlight-titles :is(.modal-dialog, .popover, .dropdown-menu) h2,
+body.a11y-highlight-titles .drawer-left h2,
+body.a11y-highlight-titles :is(.modal-dialog, .popover, .dropdown-menu) h3,
+body.a11y-highlight-titles .drawer-left h3,
+body.a11y-highlight-titles .drawer-right h1,
+body.a11y-highlight-titles .drawer-right h2,
+body.a11y-highlight-titles .drawer-right h3 {
+    background:
+        linear-gradient(
+            180deg,
+            transparent 60%,
+            color-mix(in srgb, var(--a11y-highlight-titles-color, #eab308) 55%, transparent) 60%
+        ) !important;
+    border-radius: 3px !important;
+    box-decoration-break: clone !important;
+    -webkit-box-decoration-break: clone !important;
+}
+
+body.a11y-highlight-links #page a:not(.local-a11y-root, .local-a11y-root *),
+body.a11y-highlight-links .navbar a,
+body.a11y-highlight-links :is(.modal-dialog, .popover, .dropdown-menu) a,
+body.a11y-highlight-links .drawer-left a,
+body.a11y-highlight-links .drawer-right a {
+    color: var(--a11y-highlight-links-color, #3b82f6) !important;
+    text-decoration: underline !important;
+    text-decoration-color: var(--a11y-highlight-links-color, #3b82f6) !important;
+    text-decoration-thickness: 1.5px !important;
+    text-underline-offset: 2px !important;
+    font-weight: 500 !important;
+    transition: background-color 120ms ease !important;
+}
+/* Background tint only on interaction (hover, or keyboard focus so
+   Tab-only users get the same affordance mouse users do) - the constant
+   state is just the thin coloured underline + coloured text, not an
+   always-on solid box. */
+body.a11y-highlight-links #page a:not(.local-a11y-root, .local-a11y-root *):hover,
+body.a11y-highlight-links #page a:not(.local-a11y-root, .local-a11y-root *):focus-visible,
+body.a11y-highlight-links .navbar a:hover,
+body.a11y-highlight-links .navbar a:focus-visible,
+body.a11y-highlight-links :is(.modal-dialog, .popover, .dropdown-menu) a:hover,
+body.a11y-highlight-links .drawer-left a:hover,
+body.a11y-highlight-links :is(.modal-dialog, .popover, .dropdown-menu) a:focus-visible,
+body.a11y-highlight-links .drawer-left a:focus-visible,
+body.a11y-highlight-links .drawer-right a:hover,
+body.a11y-highlight-links .drawer-right a:focus-visible {
+    background-color: color-mix(in srgb, var(--a11y-highlight-links-color, #3b82f6) 16%, transparent) !important;
+}
+
+body.a11y-highlight-buttons #page button:not(.local-a11y-root, .local-a11y-root *),
+body.a11y-highlight-buttons #page .btn:not(.local-a11y-root, .local-a11y-root *),
+body.a11y-highlight-buttons #page [role="button"]:not(.local-a11y-root, .local-a11y-root *),
+body.a11y-highlight-buttons .navbar button,
+body.a11y-highlight-buttons .navbar .btn,
+body.a11y-highlight-buttons .navbar [role="button"],
+body.a11y-highlight-buttons :is(.modal-dialog, .popover, .dropdown-menu) button,
+body.a11y-highlight-buttons .drawer-left button,
+body.a11y-highlight-buttons :is(.modal-dialog, .popover, .dropdown-menu) .btn,
+body.a11y-highlight-buttons .drawer-left .btn,
+body.a11y-highlight-buttons :is(.modal-dialog, .popover, .dropdown-menu) [role="button"],
+body.a11y-highlight-buttons .drawer-left [role="button"],
+body.a11y-highlight-buttons .drawer-right button,
+body.a11y-highlight-buttons .drawer-right .btn,
+body.a11y-highlight-buttons .drawer-right [role="button"] {
+    outline: 3px solid var(--a11y-highlight-buttons-color, #f97316) !important;
+    outline-offset: 2px !important;
+    box-shadow: 0 0 0 1px white inset !important;
+}
+/* The outline above would otherwise be identical with and without keyboard focus. */
+body.a11y-highlight-buttons :is(#page, .navbar, .drawer-left, .drawer-right) :is(button, .btn, [role="button"]):focus-visible {
+    outline: 3px dashed #000 !important;
+    box-shadow: 0 0 0 6px #fff, 0 0 0 9px #000 !important;
+}
+
+/* Text Size / Line Height / Spacing
+   Text size/line-height/spacing below all also reach .navbar and the two
+   drawers (.drawer-left, .drawer-right) now, not just #page - previously
+   these three only ever touched the content area, leaving the navbar and
+   course-index/blocks drawers at their normal size/spacing regardless of
+   the setting. Same bare (non-:not()) pattern already used for #page:
+   the FAB/panel are direct <body> children (D31), never descendants of
+   .navbar/.drawer-*, so nothing here needs excluding them. */
+
+/* D96: most of Boost/Bootstrap's own typography (headings - .h1-.h6 and
+   the real h1-h6 tags -, .courseindex-link, badges, etc.) sets its own
+   font-size in `rem`, which is always relative to the ROOT element's
+   font-size, never to an ancestor's - confirmed live, not by assumption:
+   #page's own font-size demonstrably inherits correctly into plain,
+   unstyled text, but a `.courseindex-link` (`.875rem` in Boost's compiled
+   CSS) and a section heading (`.h4`, `1.5rem`) both stayed exactly their
+   *default* pixel size with only the #page/.navbar/.drawer-* rules below
+   active, no matter the level - `rem` isn't part of the normal
+   inheritance chain at all, so a change to an ancestor's `font-size` (in
+   any unit) can never reach it. The fix: also scale the root element's
+   own font-size, by the same amount - `rem` then naturally scales
+   everywhere Boost/Bootstrap use it, site-wide, with no need to chase
+   down and override every individual rem-sized component by hand (and no
+   way to anticipate every one that exists today or gets added by a future
+   theme update). `html:has(body.a11y-text-size-N)` is used instead of
+   trying to put the class on `<html>` directly (effects.js only ever
+   touches `<body>`, by design - see its own docblock) - confirmed
+   browser-safe: the compiled Boost theme CSS already relies on `:has()`
+   itself for its drawer positioning (see the content-width comment
+   further down this file), so this codebase already assumes it works.
+   Confirmed zero side effect on the FAB/panel: `.local-a11y-fab`/
+   `.local-a11y-panel` never use `rem` anywhere in this file (checked:
+   only `px`), so neither one's size changes when the root's font-size
+   does. The #page/.navbar/.drawer-* rules below are kept too, not made
+   redundant - they're still what makes genuinely plain, unstyled text (no
+   Bootstrap typography class of its own) grow, which `rem` alone
+   wouldn't cover for text that was never given a `rem` size to begin
+   with. */
+html:has(body.a11y-text-size-1) {
+    font-size: 106.25% !important;
+}
+html:has(body.a11y-text-size-2) {
+    font-size: 118.75% !important;
+}
+html:has(body.a11y-text-size-3) {
+    font-size: 137.5% !important;
+}
+html:has(body.a11y-text-size-4) {
+    font-size: 162.5% !important;
+}
+
+/*
+Text Size, Line Height, Text Spacing and Word Spacing effects.
+
+Styleguide 10.3.
+*/
+body.a11y-text-size-1 #page,
+body.a11y-text-size-1 .navbar,
+body.a11y-text-size-1 :is(.modal-dialog, .popover, .dropdown-menu),
+body.a11y-text-size-1 .drawer-left,
+body.a11y-text-size-1 .drawer-right {
+    font-size: 1rem !important;
+}
+body.a11y-text-size-2 #page,
+body.a11y-text-size-2 .navbar,
+body.a11y-text-size-2 :is(.modal-dialog, .popover, .dropdown-menu),
+body.a11y-text-size-2 .drawer-left,
+body.a11y-text-size-2 .drawer-right {
+    font-size: 1rem !important;
+}
+body.a11y-text-size-3 #page,
+body.a11y-text-size-3 .navbar,
+body.a11y-text-size-3 :is(.modal-dialog, .popover, .dropdown-menu),
+body.a11y-text-size-3 .drawer-left,
+body.a11y-text-size-3 .drawer-right {
+    font-size: 1rem !important;
+}
+body.a11y-text-size-4 #page,
+body.a11y-text-size-4 .navbar,
+body.a11y-text-size-4 :is(.modal-dialog, .popover, .dropdown-menu),
+body.a11y-text-size-4 .drawer-left,
+body.a11y-text-size-4 .drawer-right {
+    font-size: 1rem !important;
+}
+
+/* Every text element: themes set their own spacing on many of them, so inheritance is not enough. */
+body.a11y-line-height-1 :is(#page, .navbar, .drawer-left, .drawer-right,
+footer#page-footer, .modal-dialog, .popover, .dropdown-menu),
+body.a11y-line-height-1 :is(#page, .navbar, .drawer-left, .drawer-right,
+footer#page-footer, .modal-dialog, .popover, .dropdown-menu)
+*:not(.local-a11y-root, .local-a11y-root *, .icon, .fa, [class*="fa-"]) {
+    line-height: 1.5 !important;
+}
+body.a11y-line-height-2 :is(#page, .navbar, .drawer-left, .drawer-right,
+footer#page-footer, .modal-dialog, .popover, .dropdown-menu),
+body.a11y-line-height-2 :is(#page, .navbar, .drawer-left, .drawer-right,
+footer#page-footer, .modal-dialog, .popover, .dropdown-menu)
+*:not(.local-a11y-root, .local-a11y-root *, .icon, .fa, [class*="fa-"]) {
+    line-height: 1.8 !important;
+}
+body.a11y-line-height-3 :is(#page, .navbar, .drawer-left, .drawer-right,
+footer#page-footer, .modal-dialog, .popover, .dropdown-menu),
+body.a11y-line-height-3 :is(#page, .navbar, .drawer-left, .drawer-right,
+footer#page-footer, .modal-dialog, .popover, .dropdown-menu)
+*:not(.local-a11y-root, .local-a11y-root *, .icon, .fa, [class*="fa-"]) {
+    line-height: 2.2 !important;
+}
+body.a11y-text-spacing-1 :is(#page, .navbar, .drawer-left, .drawer-right,
+footer#page-footer, .modal-dialog, .popover, .dropdown-menu),
+body.a11y-text-spacing-1 :is(#page, .navbar, .drawer-left, .drawer-right,
+footer#page-footer, .modal-dialog, .popover, .dropdown-menu)
+*:not(.local-a11y-root, .local-a11y-root *, .icon, .fa, [class*="fa-"]) {
+    letter-spacing: 0.05em !important;
+    word-spacing: 0.1em !important;
+}
+body.a11y-text-spacing-2 :is(#page, .navbar, .drawer-left, .drawer-right,
+footer#page-footer, .modal-dialog, .popover, .dropdown-menu),
+body.a11y-text-spacing-2 :is(#page, .navbar, .drawer-left, .drawer-right,
+footer#page-footer, .modal-dialog, .popover, .dropdown-menu)
+*:not(.local-a11y-root, .local-a11y-root *, .icon, .fa, [class*="fa-"]) {
+    letter-spacing: 0.1em !important;
+    word-spacing: 0.2em !important;
+}
+body.a11y-text-spacing-3 :is(#page, .navbar, .drawer-left, .drawer-right,
+footer#page-footer, .modal-dialog, .popover, .dropdown-menu),
+body.a11y-text-spacing-3 :is(#page, .navbar, .drawer-left, .drawer-right,
+footer#page-footer, .modal-dialog, .popover, .dropdown-menu)
+*:not(.local-a11y-root, .local-a11y-root *, .icon, .fa, [class*="fa-"]) {
+    letter-spacing: 0.18em !important;
+    word-spacing: 0.35em !important;
+}
+body.a11y-word-spacing-1 :is(#page, .navbar, .drawer-left, .drawer-right,
+footer#page-footer, .modal-dialog, .popover, .dropdown-menu),
+body.a11y-word-spacing-1 :is(#page, .navbar, .drawer-left, .drawer-right,
+footer#page-footer, .modal-dialog, .popover, .dropdown-menu)
+*:not(.local-a11y-root, .local-a11y-root *, .icon, .fa, [class*="fa-"]) {
+    word-spacing: 0.1em !important;
+}
+body.a11y-word-spacing-2 :is(#page, .navbar, .drawer-left, .drawer-right,
+footer#page-footer, .modal-dialog, .popover, .dropdown-menu),
+body.a11y-word-spacing-2 :is(#page, .navbar, .drawer-left, .drawer-right,
+footer#page-footer, .modal-dialog, .popover, .dropdown-menu)
+*:not(.local-a11y-root, .local-a11y-root *, .icon, .fa, [class*="fa-"]) {
+    word-spacing: 0.2em !important;
+}
+body.a11y-word-spacing-3 :is(#page, .navbar, .drawer-left, .drawer-right,
+footer#page-footer, .modal-dialog, .popover, .dropdown-menu),
+body.a11y-word-spacing-3 :is(#page, .navbar, .drawer-left, .drawer-right,
+footer#page-footer, .modal-dialog, .popover, .dropdown-menu)
+*:not(.local-a11y-root, .local-a11y-root *, .icon, .fa, [class*="fa-"]) {
+    word-spacing: 0.35em !important;
+}
+
+/* Text Alignment
+   (D30, new beyond the prototype). text-align is inherited,
+   so - learned the hard way with line-height above (D24/D26) - this never
+   uses a bare "#page" selector (which would set the property on #page
+   itself and leak into the panel/FAB via plain inheritance even past a
+   :not() on the *other* part of the rule); #page * with the exclusion
+   directly on it is a direct match on every real descendant instead,
+   sidestepping inheritance entirely. */
+
+/*
+Text Alignment effect.
+
+Styleguide 10.4.
+*/
+body.a11y-text-align-1 #page *:not(.local-a11y-root, .local-a11y-root *),
+body.a11y-text-align-1 .navbar *,
+body.a11y-text-align-1 :is(.modal-dialog, .popover, .dropdown-menu) *,
+body.a11y-text-align-1 .drawer-left *,
+body.a11y-text-align-1 .drawer-right * {
+    text-align: left !important;
+}
+body.a11y-text-align-2 #page *:not(.local-a11y-root, .local-a11y-root *),
+body.a11y-text-align-2 .navbar *,
+body.a11y-text-align-2 :is(.modal-dialog, .popover, .dropdown-menu) *,
+body.a11y-text-align-2 .drawer-left *,
+body.a11y-text-align-2 .drawer-right * {
+    text-align: center !important;
+}
+body.a11y-text-align-3 #page *:not(.local-a11y-root, .local-a11y-root *),
+body.a11y-text-align-3 .navbar *,
+body.a11y-text-align-3 :is(.modal-dialog, .popover, .dropdown-menu) *,
+body.a11y-text-align-3 .drawer-left *,
+body.a11y-text-align-3 .drawer-right * {
+    text-align: right !important;
+}
+body.a11y-text-align-4 #page *:not(.local-a11y-root, .local-a11y-root *),
+body.a11y-text-align-4 .navbar *,
+body.a11y-text-align-4 :is(.modal-dialog, .popover, .dropdown-menu) *,
+body.a11y-text-align-4 .drawer-left *,
+body.a11y-text-align-4 .drawer-right * {
+    text-align: justify !important;
+}
+
+/* Hide Images
+   D44: fully hidden, no placeholder - at the user's request. An earlier
+   version kept the image's layout space reserved (visibility:hidden) and
+   filled the gap with a striped background + "Hidden image" badge (via
+   amd/src/hide_images.js, since visibility:hidden on the image itself
+   also hides whatever it would have painted, and a void/replaced element
+   like <img>/<video> can't host children of its own to paint instead).
+   display:none removes the element - and its reserved space - entirely,
+   so there is no gap left to explain and no JS wrapping needed any more;
+   this is purely a body-class CSS rule now, same as any other simple
+   toggle effect. */
+
+/*
+Hide Images effect.
+
+Styleguide 10.5.
+*/
+body.a11y-hide-images #page img:not(:is(a, button) img),
+body.a11y-hide-images #page video,
+body.a11y-hide-images .navbar img:not(:is(a, button) img),
+body.a11y-hide-images .drawer-left img:not(:is(a, button) img),
+body.a11y-hide-images .drawer-right img:not(:is(a, button) img),
+/* D75: native <video> alone never covered embedded players - YouTube/Vimeo
+   embeds are <iframe>, not <video>. Matched by src, the same two providers
+   amd/src/silence_media.js already recognises (YOUTUBE_RE/VIMEO_RE), for
+   consistency - not every third-party iframe (an H5P activity or an
+   external tool embed is not "an image or a video" in the sense this
+   option promises to hide). A CSS attribute selector re-evaluates
+   continuously, so an iframe whose src is set after the option was
+   already turned on (e.g. lazy-loaded) is still caught - no JS needed. */
+body.a11y-hide-images #page iframe[src*="youtube.com"],
+body.a11y-hide-images #page iframe[src*="youtube-nocookie.com"],
+body.a11y-hide-images #page iframe[src*="player.vimeo.com"] {
+    display: none !important;
+}
+
+/* Pause Animations */
+
+/*
+Pause Animations effect (CSS animations/transitions).
+
+Styleguide 10.6.
+*/
+body.a11y-pause-animations #page,
+body.a11y-pause-animations #page *,
+body.a11y-pause-animations #page *::before,
+body.a11y-pause-animations #page *::after,
+body.a11y-pause-animations .navbar,
+body.a11y-pause-animations .navbar *,
+body.a11y-pause-animations .navbar *::before,
+body.a11y-pause-animations .navbar *::after,
+body.a11y-pause-animations :is(.modal-dialog, .popover, .dropdown-menu),
+body.a11y-pause-animations .drawer-left,
+body.a11y-pause-animations :is(.modal-dialog, .popover, .dropdown-menu) *,
+body.a11y-pause-animations .drawer-left *,
+body.a11y-pause-animations :is(.modal-dialog, .popover, .dropdown-menu) *::before,
+body.a11y-pause-animations .drawer-left *::before,
+body.a11y-pause-animations :is(.modal-dialog, .popover, .dropdown-menu) *::after,
+body.a11y-pause-animations .drawer-left *::after,
+body.a11y-pause-animations .drawer-right,
+body.a11y-pause-animations .drawer-right *,
+body.a11y-pause-animations .drawer-right *::before,
+body.a11y-pause-animations .drawer-right *::after {
+    animation-play-state: paused !important;
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+}
+
+/* Bionic Reading (amd/src/bionic_reading.js)
+   Two elements live inside each processed text node's `.local-a11y-br`
+   wrapper - see DECISIONS.md D53 for the full accessibility investigation:
+   a `[aria-hidden="true"]` span holding the decorative bold/plain visual
+   copy (never reaches the accessibility tree, so a screen reader can never
+   see a word split across two elements), and a `.local-a11y-br-original`
+   span holding a visually-hidden-but-audible copy of the exact original
+   text (clip-based, not display:none, so it stays IN the accessibility
+   tree) - a screen reader reads precisely what it would have read without
+   this option ever running. `.local-a11y-br` itself needs no display rule
+   of its own: a plain <span>'s default `inline` is exactly right here: any
+   other value would change the page's own line-wrapping.
+
+   The <b> weight fight: Dyslexia-Friendly Font (Styleguide 10.1) sets
+   `font-weight: 500 !important` on a `#page *` wildcard - specificity
+   (1 id, 2 classes, 1 type) - which would otherwise beat a plain
+   `b { font-weight: 700 }` and flatten the bold prefix back down whenever
+   both options are active together. Anchoring this rule at `#page` too
+   (not just `.local-a11y-br b` on its own) gives it the same ID-level
+   specificity as that wildcard, plus its own extra class+type on top, so
+   it always wins regardless of declaration order - (1 id, 2 classes,
+   2 types) beats (1 id, 2 classes, 1 type). Separately: Lexend (the font
+   Dyslexia-Friendly Font switches to) is registered as a *variable* font
+   whose @font-face (Styleguide 1) only spans weight 400-600 - asking it
+   for 700 gets silently clamped, so the rule for when that option is also
+   active asks for 600 (Lexend's real maximum) instead, so the bold prefix
+   still reads meaningfully heavier than the surrounding 500-weight text
+   instead of requesting a weight the font can't actually produce. */
+
+/*
+Bionic Reading effect (bold word-prefix + screen-reader-safe original text).
+
+Styleguide 10.7.
+*/
+.local-a11y-br-original {
+    /* Not selectable, so copying the page does not paste every word twice. */
+    user-select: none !important;
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+}
+#page .local-a11y-br b {
+    font-weight: 700 !important;
+}
+/* Only level 1 (Lexend) needs this cap - see D75 and the comment above the
+   Lexend @font-face block. Level 2 (OpenDyslexic) has a real 700 weight of
+   its own, so the generic rule above already applies correctly to it. */
+body.a11y-font-variant-1 #page .local-a11y-br b {
+    font-weight: 600 !important;
+}
+
+/* ===========================================================================
+   CONTRAST & COLOUR FILTERS
+
+   Contrast variants — Boost/Bootstrap 5.3 themes almost every component
+   (.card, .dropdown-menu, .list-group-item, form controls, links...) off a
+   handful of CSS custom properties (--bs-body-bg, --bs-body-color,
+   --bs-link-color, --bs-border-color, and their -rgb twins used by
+   rgba(var(--bs-*-rgb), ...) utility classes like .bg-body). Overriding
+   those on <body> re-themes the whole page - including elements this
+   plugin doesn't know the class names of - instead of enumerating every
+   Bootstrap component selector by hand.
+   =========================================================================== */
+
+/*
+Contrast levels and colour filters.
+
+Styleguide 11.
+*/
+/* Shared list of regions Moodle/Boost paint with a *hardcoded* background
+   colour rather than var(--bs-body-bg) (#region-main, .main-inner, .drawer
+   are all literally "background-color:#fff" in the compiled theme CSS) -
+   the --bs-* variable overrides below don't reach these, so they need an
+   explicit (!important) override too. .card/.dropdown-menu/.popover/
+   .modal-content genuinely do use the variables (confirmed against the
+   compiled Boost CSS) but are included here too, defensively.
+
+   Contrast's link-colour rules below are scoped to #page-wrapper, not
+   #page: in the real Boost DOM (confirmed against the live markup, not
+   just _design-reference/'s .moodle-shell mock) the primary navbar
+   (nav.navbar), the course-index drawer (#courseindex) and the user menu
+   are *siblings* of #page, not descendants of it - #page-wrapper is the
+   closest real ancestor that contains all of them. Scoping to #page alone
+   (as an earlier fix did - see DECISIONS.md D14) left that chrome
+   completely untouched by Contrast. Contrast only ever swaps colours
+   (never `filter`), so #page-wrapper is safe to use as a shared ancestor
+   here - unlike Invert Colors/Color Adjustment/Saturation, which had the exact
+   same "reach the navbar/drawer" requirement but can't share one ancestor
+   like this without breaking fixed positioning; see D31 further down.
+
+   D35 added two more entries to this same list, for the same reason as
+   all the others: `.secondary-navigation .navigation` (the tab bar under
+   the page title - "Course/Settings/Participants/...") and
+   `.course-section .section-item` (each collapsible section's card) both
+   hardcode their colours in the compiled Boost CSS too
+   (`background-color: #fff` / `border: 1px solid #dee2e6`) instead of
+   using `var(--bs-border-color)` etc. `.secondary-navigation .navigation`
+   happened to *look* fixed already on some pages only because it also
+   carries Moodle's own `.moremenu` class there (already in this list) -
+   coincidental, not guaranteed on every page that has a secondary nav, so
+   it needed its own explicit entry rather than relying on that.
+
+   D36 — a broader sweep (Playwright: walked the live DOM of 8 different
+   page types with Contrast enabled, flagging any visible element whose
+   resolved background/border colour was still a stock Bootstrap light
+   grey) turned up 3 more instances of the exact same root cause, all
+   confirmed against the *served* theme CSS (`theme/styles.php/...`, not
+   just the static file on disk - Moodle's SCSS compiler bakes some Sass
+   variables into literal hex at build time, which reads identically to a
+   hand-hardcoded colour from the browser's point of view):
+   - `.moremenu .nav-tabs` (the "mais"/overflow tab list under the page
+     title) - Boost's rule for it is `background-color: #ffffff` inside a
+     *nested* selector (`.moremenu .nav-tabs`, not `.moremenu` itself), so
+     it wasn't reached by this list's own `.moremenu` entry above (same
+     "ancestor override doesn't reach a hardcoded descendant" shape as
+     `.secondary-navigation .navigation` in D35, just one level deeper).
+   - `.btn-secondary` - like `.btn-primary` further down, Bootstrap 5.3
+     buttons declare their own component-scoped custom properties
+     (`--bs-btn-bg`, `--bs-btn-border-color`, ...) directly on the
+     `.btn-secondary` rule itself with literal hex values, not by reading
+     `--bs-secondary-bg`/`--bs-border-color` - overriding those page-wide
+     variables (this block, below) never reaches them.
+   - `.navbar`'s bottom border - confirmed via the live CSSOM
+     (`document.styleSheets`, matching rules against the real element,
+     not just grepping the static source) that the *compiled* rule is
+     `.navbar.fixed-top { border-bottom: 1px solid #dee2e6; }` - a literal
+     value, even though the equivalent source selectors elsewhere in the
+     same stylesheet correctly use `var(--bs-border-color)`.
+   All three fixed the same way as everything else here: added to this
+   list (`.moremenu .nav-tabs`, `.btn-secondary`) or given their own
+   explicit `border-color` override (`.navbar`, next to its existing
+   `background-color` one below). `--bs-light`/`--bs-light-rgb` were also
+   added to each level's variable block below - genuinely var-driven
+   (`.bg-light` correctly reads `var(--bs-light-rgb)`), just never
+   overridden before, so `.bg-light` elements (e.g. the participants page
+   filter panel) stayed the default light grey through no fault of their
+   own.
+
+   Contrast Level 1 (Dark) */
+
+/*
+Contrast level 1 (dark).
+
+Styleguide 11.1.
+*/
+body.a11y-contrast-1 #region-main,
+body.a11y-contrast-1 .main-inner,
+body.a11y-contrast-1 .moremenu,
+body.a11y-contrast-1 .moremenu .nav-tabs,
+body.a11y-contrast-1 .card,
+body.a11y-contrast-1 .bg-white,
+body.a11y-contrast-1 .btn-secondary,
+/* D99: per-section collapse/expand icon button - buttons.scss hardcodes
+   its colours to var(--bs-white)/var(--bs-gray-700) instead of the
+   --bs-body-bg/-color variables overridden below, so it ignored every
+   contrast level entirely (confirmed live: stayed a solid white square
+   with dark-grey chevron against the dark page). Same bg/color/border as
+   .btn-secondary - it's a secondary/neutral icon button, not a link or
+   primary action. */
+body.a11y-contrast-1 .btn-icon.icons-collapse-expand,
+body.a11y-contrast-1 .dropdown-menu,
+body.a11y-contrast-1 .popover,
+body.a11y-contrast-1 .modal-content,
+body.a11y-contrast-1 .secondary-navigation .navigation,
+body.a11y-contrast-1 .section-item,
+body.a11y-contrast-1 .section-content-inner,
+body.a11y-contrast-1 .activity-item,
+body.a11y-contrast-1 footer#page-footer {
+    background-color: #1f1f1f !important;
+    color: #f3f4f6 !important;
+    border-color: #3f3f46 !important;
+}
+/* Drawers (course-index left, blocks right) get their own, visibly
+   different tone from #region-main/.card/etc above - sharing the exact
+   same background as the content area made it hard to tell where the
+   drawer ends and the page begins. #18181b (--bs-tertiary-bg for this
+   level) was tried first but measured only ~7/255 off #1f1f1f per
+   channel - confirmed imperceptible in QA testing even at high zoom;
+   --a11y-surface-hover's value (#3f3f46, already used as this level's
+   border colour) is a much bigger, clearly visible jump. */
+body.a11y-contrast-1 .drawer-left,
+body.a11y-contrast-1 .drawer-right {
+    background-color: #3f3f46 !important;
+    color: #f3f4f6 !important;
+    border-color: #52525b !important;
+}
+body.a11y-contrast-1 {
+    --bs-body-bg: #1f1f1f;
+    --bs-body-bg-rgb: 31, 31, 31;
+    --bs-body-color: #f3f4f6;
+    --bs-body-color-rgb: 243, 244, 246;
+    --bs-emphasis-color: #fff;
+    --bs-secondary-bg: #27272a;
+    --bs-tertiary-bg: #18181b;
+    --bs-border-color: #3f3f46;
+    --bs-border-color-translucent: #3f3f46;
+    --bs-link-color: #93c5fd;
+    --bs-link-hover-color: #bfdbfe;
+    --bs-light: #27272a;
+    --bs-light-rgb: 39, 39, 42;
+}
+body.a11y-contrast-1 .navbar {
+    background-color: #0a0a0a !important;
+    border-bottom-color: #3f3f46 !important;
+}
+/* Belt-and-braces: some Moodle links set their own colour instead of
+   inheriting --bs-link-color (e.g. activity/section title links), so the
+   variable override above doesn't reach them - force it explicitly too. */
+body.a11y-contrast-1 #page-wrapper a:not(.btn) {
+    color: #93c5fd !important;
+}
+/* D99: two more hardcoded-colour elements found via live audit, neither
+   reachable by the --bs-* / --mds-* variable overrides above:
+   1. The "Edit mode" switch label (@moodlehq/design-system's own Switch
+      component, lib/templates/editswitch.mustache) sets
+      `color: var(--mds-text-default)` - a design-system token (#1d2125,
+      fixed, no dark-mode variant wired up in this Moodle version) in a
+      completely separate --mds-* custom-property namespace from this
+      file's --bs-* / --a11y-* overrides. Confirmed live: stayed near-black
+      against the now near-black/black navbar, i.e. invisible.
+   2. The course-index drawer link/chevron's own :hover/:focus rule
+      (courseindex.scss) hardcodes `color: var(--bs-black)` - same
+      invisibility problem on hover against the dark drawer background.
+      Given the link's own hover colour here instead (its lighter
+      --bs-link-hover-color used elsewhere), so hovering still reads as a
+      hover state instead of just vanishing. Needs `#page-wrapper` in its
+      own selector (not just one more class) specifically to out-specify
+      the `#page-wrapper a:not(.btn)` resting-colour rule above: both are
+      !important, and an ID beats any number of classes regardless of
+      !important on either side - a plain class-only hover selector here
+      lost that fight and silently never applied (caught live: the
+      colour never changed on :hover despite the rule being present in
+      the loaded stylesheet). */
+body.a11y-contrast-1 .editmode-switch-form .mds-switch-label {
+    color: #f3f4f6 !important;
+}
+body.a11y-contrast-1 #page-wrapper .courseindex-item:hover .courseindex-link,
+body.a11y-contrast-1 #page-wrapper .courseindex-item:hover .courseindex-chevron,
+body.a11y-contrast-1 #page-wrapper .courseindex-item:focus .courseindex-link,
+body.a11y-contrast-1 #page-wrapper .courseindex-item:focus .courseindex-chevron {
+    color: #bfdbfe !important;
+}
+/* D37: re-theme our own FAB/panel/vk/sr-pill/etc. too (see the D37 comment
+   on PANEL OPT-OUT, further up) - same 8 design tokens their component
+   CSS already reads everywhere (--a11y-bg/surface/surface-subtle/
+   surface-hover/border/border-strong/text/text-muted/text-hint/
+   text-secondary/text-tertiary), just given this level's dark palette
+   instead of the light defaults declared on plain .local-a11y-root
+   further up. --local-a11y-accent (the FAB/panel's actual accent colour -
+   admin-configurable, always set inline, so plain --a11y-accent alone
+   never reaches it, see D37 on .btn-primary/.local-a11y-fab below) is
+   deliberately left alone at levels 1/2: the admin's chosen accent
+   already has reasonable contrast against both the dark and warm-light
+   palette, exactly like Contrast leaves Moodle's own primary links/
+   buttons alone at these two levels too. */
+body.a11y-contrast-1 .local-a11y-root {
+    --a11y-bg: #1f1f1f;
+    --a11y-surface: #27272a;
+    --a11y-surface-subtle: #18181b;
+    --a11y-surface-hover: #3f3f46;
+    --a11y-border: #3f3f46;
+    --a11y-border-strong: #52525b;
+    --a11y-text: #f3f4f6;
+    --a11y-text-muted: #a1a1aa;
+    --a11y-text-hint: #71717a;
+    --a11y-text-secondary: #d4d4d8;
+    --a11y-text-tertiary: #e4e4e7;
+    --a11y-accent-soft: #1e3a5f;
+}
+
+/* Contrast Level 2 (Light) */
+
+/*
+Contrast level 2 (warm light).
+
+Styleguide 11.2.
+*/
+body.a11y-contrast-2 #region-main,
+body.a11y-contrast-2 .main-inner,
+body.a11y-contrast-2 .moremenu,
+body.a11y-contrast-2 .moremenu .nav-tabs,
+body.a11y-contrast-2 .card,
+body.a11y-contrast-2 .bg-white,
+body.a11y-contrast-2 .btn-secondary,
+body.a11y-contrast-2 .dropdown-menu,
+body.a11y-contrast-2 .popover,
+body.a11y-contrast-2 .modal-content,
+body.a11y-contrast-2 .secondary-navigation .navigation,
+body.a11y-contrast-2 .section-item,
+body.a11y-contrast-2 .section-content-inner,
+body.a11y-contrast-2 .activity-item,
+body.a11y-contrast-2 footer#page-footer {
+    background-color: #fffbeb !important;
+    color: #1c1917 !important;
+    border-color: #d6d3d1 !important;
+}
+/* Drawers - see the equivalent comment on contrast-1 above. */
+body.a11y-contrast-2 .drawer-left,
+body.a11y-contrast-2 .drawer-right {
+    background-color: #fef3c7 !important;
+    color: #1c1917 !important;
+    border-color: #d6d3d1 !important;
+}
+body.a11y-contrast-2 .navbar {
+    background-color: #fffbeb !important;
+    border-bottom-color: #d6d3d1 !important;
+}
+body.a11y-contrast-2 {
+    --bs-body-bg: #fffbeb;
+    --bs-body-bg-rgb: 255, 251, 235;
+    --bs-body-color: #1c1917;
+    --bs-body-color-rgb: 28, 25, 23;
+    --bs-secondary-bg: #fef3c7;
+    --bs-tertiary-bg: #fef9ec;
+    --bs-border-color: #d6d3d1;
+    --bs-border-color-translucent: #d6d3d1;
+    --bs-light: #fef3c7;
+    --bs-light-rgb: 254, 243, 199;
+}
+/* D37 - see the equivalent block for contrast-1 above. */
+body.a11y-contrast-2 .local-a11y-root {
+    --a11y-bg: #fffbeb;
+    --a11y-surface: #fffdf7;
+    --a11y-surface-subtle: #fef3c7;
+    --a11y-surface-hover: #fef9ec;
+    --a11y-border: #d6d3d1;
+    --a11y-border-strong: #b8b0a8;
+    --a11y-text: #1c1917;
+    --a11y-text-muted: #57534e;
+    --a11y-text-hint: #78716c;
+    --a11y-text-secondary: #44403c;
+    --a11y-text-tertiary: #292524;
+    --a11y-accent-soft: #fef3c7;
+}
+
+/* Contrast Level 3 (High) */
+
+/*
+Contrast level 3 (maximum black/white).
+
+Styleguide 11.3.
+*/
+body.a11y-contrast-3 #region-main,
+body.a11y-contrast-3 .main-inner,
+body.a11y-contrast-3 .moremenu,
+body.a11y-contrast-3 .moremenu .nav-tabs,
+body.a11y-contrast-3 .card,
+body.a11y-contrast-3 .bg-white,
+body.a11y-contrast-3 .btn-secondary,
+/* D99 - see the equivalent comment on contrast-1 further up. */
+body.a11y-contrast-3 .btn-icon.icons-collapse-expand,
+body.a11y-contrast-3 .dropdown-menu,
+body.a11y-contrast-3 .popover,
+body.a11y-contrast-3 .modal-content,
+body.a11y-contrast-3 .navbar,
+body.a11y-contrast-3 .secondary-navigation .navigation,
+body.a11y-contrast-3 .section-item,
+body.a11y-contrast-3 .section-content-inner,
+body.a11y-contrast-3 .activity-item,
+body.a11y-contrast-3 footer#page-footer {
+    background-color: #000 !important;
+    color: #fff !important;
+    border-color: #fff !important;
+    border-width: 2px !important;
+}
+/* Drawers - see the equivalent comment on contrast-1 further up. #141414
+   (~20/255 off #000000) was tried first and, same as contrast-1's first
+   attempt, measured as indistinguishable from the content area in QA
+   testing - bumped to a clearly-visible dark grey. Border stays pure
+   white, matching this level's whole "maximum black/white contrast"
+   point - only the *fill* needs to read as a distinct region. */
+body.a11y-contrast-3 .drawer-left,
+body.a11y-contrast-3 .drawer-right {
+    background-color: #333 !important;
+    color: #fff !important;
+    border-color: #fff !important;
+    border-width: 2px !important;
+}
+body.a11y-contrast-3 {
+    --bs-body-bg: #000;
+    --bs-body-bg-rgb: 0, 0, 0;
+    --bs-body-color: #fff;
+    --bs-body-color-rgb: 255, 255, 255;
+    --bs-emphasis-color: #fff;
+    --bs-secondary-bg: #000;
+    --bs-tertiary-bg: #000;
+    --bs-border-color: #fff;
+    --bs-border-color-translucent: #fff;
+    --bs-link-color: #ff0;
+    --bs-link-hover-color: #ff6;
+    --bs-light: #000;
+    --bs-light-rgb: 0, 0, 0;
+}
+body.a11y-contrast-3 #page-wrapper a:not(.btn) {
+    color: #ff0 !important;
+}
+body.a11y-contrast-3 a {
+    text-decoration: underline !important;
+}
+/* D99 - see the equivalent comment on contrast-1 further up. */
+body.a11y-contrast-3 .editmode-switch-form .mds-switch-label {
+    color: #fff !important;
+}
+body.a11y-contrast-3 #page-wrapper .courseindex-item:hover .courseindex-link,
+body.a11y-contrast-3 #page-wrapper .courseindex-item:hover .courseindex-chevron,
+body.a11y-contrast-3 #page-wrapper .courseindex-item:focus .courseindex-link,
+body.a11y-contrast-3 #page-wrapper .courseindex-item:focus .courseindex-chevron {
+    color: #ff6 !important;
+}
+body.a11y-contrast-3 .btn-primary {
+    background: #ff0 !important;
+    border-color: #ff0 !important;
+    color: #000 !important;
+    font-weight: 700 !important;
+}
+/* D37 - see the equivalent block for contrast-1 further up. Unlike levels
+   1/2, level 3 also forces --local-a11y-accent itself (not just
+   --a11y-accent, which alone would never reach it - it's always set
+   inline on both .local-a11y-fab/.local-a11y-panel from the admin's
+   configured accent colour, see templates/fab.mustache /
+   templates/panel.mustache, and an inline style always wins over a
+   plain-specificity class rule; needs !important here specifically to
+   beat that inline declaration, the one place this file relies on that):
+   matches the yellow .btn-primary/link treatment already given to the
+   rest of the page at this level, so the FAB/badge/focus-ring/active-
+   option/profile accents all become the same black-background,
+   yellow-accent pairing instead of keeping the admin's normal accent at
+   a contrast ratio this level was never designed around. */
+body.a11y-contrast-3 .local-a11y-root {
+    --a11y-bg: #000;
+    --a11y-surface: #000;
+    --a11y-surface-subtle: #000;
+    --a11y-surface-hover: #1a1a1a;
+    --a11y-border: #fff;
+    --a11y-border-strong: #fff;
+    --a11y-text: #fff;
+    --a11y-text-muted: #e5e5e5;
+    --a11y-text-hint: #d4d4d4;
+    --a11y-text-secondary: #fff;
+    --a11y-text-tertiary: #fff;
+    --a11y-accent-soft: #3a3a00;
+    --local-a11y-accent: #ff0 !important;
+}
+/* White glyphs on the yellow accent are 1.07:1. */
+body.a11y-contrast-3 .local-a11y-fab,
+body.a11y-contrast-3 .local-a11y-root .local-a11y-option--active .local-a11y-option__icon {
+    color: #000;
+}
+
+/* Dark levels, common Bootstrap parts the rules above miss (measured below 4.5:1, down to 1:1):
+   the page background, tables, muted text, alerts and links outside #page-wrapper. */
+body.a11y-contrast-1 {
+    --a11y-c-bg: #1f1f1f;
+    --a11y-c-fg: #f3f4f6;
+    --a11y-c-muted: #d4d4d8;
+    --a11y-c-link: #93c5fd;
+}
+body.a11y-contrast-3 {
+    --a11y-c-bg: #000;
+    --a11y-c-fg: #fff;
+    --a11y-c-muted: #fff;
+    --a11y-c-link: #ff0;
+}
+body:is(.a11y-contrast-1, .a11y-contrast-3) #page {
+    background-color: var(--a11y-c-bg) !important;
+    color: var(--a11y-c-fg);
+}
+body:is(.a11y-contrast-1, .a11y-contrast-3) .table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--a11y-c-fg);
+    --bs-table-striped-color: var(--a11y-c-fg);
+    --bs-table-striped-bg: rgba(255, 255, 255, 0.06);
+    --bs-table-hover-color: var(--a11y-c-fg);
+}
+body:is(.a11y-contrast-1, .a11y-contrast-3) :is(.text-muted, .text-body-secondary) {
+    color: var(--a11y-c-muted) !important;
+}
+body:is(.a11y-contrast-1, .a11y-contrast-3) .alert {
+    background-color: var(--a11y-c-bg) !important;
+    color: var(--a11y-c-fg) !important;
+    border-color: var(--a11y-c-muted) !important;
+}
+body:is(.a11y-contrast-1, .a11y-contrast-3) :is(#page, .modal-content, .popover, .dropdown-menu) a:not(.btn) {
+    color: var(--a11y-c-link) !important;
+}
+
+body:is(.a11y-contrast-1, .a11y-contrast-3) .btn-outline-secondary:not(:hover, :active) {
+    color: var(--a11y-c-muted) !important;
+    border-color: var(--a11y-c-muted) !important;
+}
+
+/* Invert / Saturation / Colour-blind / Blue Light Filters
+   Applied once, on the root element. Per the CSS spec a `filter` on the
+   document root does NOT create a containing block for position:fixed
+   descendants, so the navbar, drawers, modals, sticky footer and this
+   plugin's own UI all keep their positioning without any node being moved
+   (moving .stickyfooter took the grade report's Save button out of its
+   <form>). Never move this filter to <body> or to any other wrapper. */
+
+/*
+Invert Colours, Saturation, colour-blindness simulation and Blue Light
+Filter effects.
+
+Styleguide 11.4.
+*/
+html:has(> body.a11y-invert) {
+    --a11y-filter-invert: invert(1) hue-rotate(180deg);
+}
+html:has(> body.a11y-saturation-1) {
+    --a11y-filter-saturate: saturate(1.8);
+}
+html:has(> body.a11y-saturation-2) {
+    --a11y-filter-saturate: saturate(0.4);
+}
+html:has(> body.a11y-saturation-3) {
+    --a11y-filter-saturate: grayscale(1);
+}
+html:has(> body.a11y-color-1) {
+    --a11y-filter-color: url(#local-a11y-protanopia);
+}
+html:has(> body.a11y-color-2) {
+    --a11y-filter-color: url(#local-a11y-deuteranopia);
+}
+html:has(> body.a11y-color-3) {
+    --a11y-filter-color: url(#local-a11y-tritanopia);
+}
+/* Blue Light Filter is deliberately last in the chain below, so its amber
+   tint is applied on top of any invert/saturation/colour transform. */
+html:has(> body.a11y-bluelight-1) {
+    --a11y-filter-bluelight: sepia(0.25) saturate(1.1) brightness(0.98);
+}
+html:has(> body.a11y-bluelight-2) {
+    --a11y-filter-bluelight: sepia(0.45) saturate(1.15) brightness(0.95);
+}
+html:has(> body.a11y-bluelight-3) {
+    --a11y-filter-bluelight: sepia(0.65) saturate(1.2) brightness(0.9);
+}
+html {
+    filter:
+        var(--a11y-filter-invert,)
+        var(--a11y-filter-saturate,)
+        var(--a11y-filter-color,)
+        var(--a11y-filter-bluelight,);
+}
+
+/* Big Cursors */
+
+/*
+Big cursor replacements: arrow, hand over what can be clicked, I-beam over text fields.
+Resize, move and not-allowed cursors keep the system shape. Reaches the plugin's own UI too.
+
+Styleguide 11.5.
+*/
+/* stylelint-disable function-url-scheme-disallowed-list -- inline data: URIs, no extra request. */
+body.a11y-cursor-1 {
+    --a11y-cur-arrow: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 24 24' fill='%23000' stroke='%23fff' stroke-width='1.5'><path d='M4 4 l7.07 17 l2.51 -7.39 l7.39 -2.51 z'/></svg>") 8 8, auto;
+    --a11y-cur-hand: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 24 24' fill='%23000' stroke='%23fff' stroke-width='1.5'><path d='M9 2.5a1.5 1.5 0 0 1 3 0V10l6.2 1.3a2 2 0 0 1 1.6 2.3L19 21.5h-8.5L5 14.5c-1-1.5 1-3 2.3-1.8L9 14.5z'/></svg>") 20 4, pointer;
+    --a11y-cur-text: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 24 24' fill='%23000' stroke='%23fff' stroke-width='1.5'><path d='M7 3h4l1 1l1-1h4v3h-3.5v12H17v3h-4l-1-1l-1 1H7v-3h3.5V6H7z'/></svg>") 24 24, text;
+}
+/* stylelint-enable function-url-scheme-disallowed-list */
+/* stylelint-disable function-url-scheme-disallowed-list -- inline data: URIs, no extra request. */
+body.a11y-cursor-2 {
+    --a11y-cur-arrow: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 24 24' fill='%23000' stroke='%23fff' stroke-width='1.5'><path d='M4 4 l7.07 17 l2.51 -7.39 l7.39 -2.51 z'/></svg>") 8 8, auto;
+    --a11y-cur-hand: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 24 24' fill='%23000' stroke='%23fff' stroke-width='1.5'><path d='M9 2.5a1.5 1.5 0 0 1 3 0V10l6.2 1.3a2 2 0 0 1 1.6 2.3L19 21.5h-8.5L5 14.5c-1-1.5 1-3 2.3-1.8L9 14.5z'/></svg>") 20 4, pointer;
+    --a11y-cur-text: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 24 24' fill='%23000' stroke='%23fff' stroke-width='1.5'><path d='M7 3h4l1 1l1-1h4v3h-3.5v12H17v3h-4l-1-1l-1 1H7v-3h3.5V6H7z'/></svg>") 24 24, text;
+}
+/* stylelint-enable function-url-scheme-disallowed-list */
+body:is(.a11y-cursor-1, .a11y-cursor-2),
+body:is(.a11y-cursor-1, .a11y-cursor-2) *:not([class*="resize"], [draggable="true"], :disabled) {
+    cursor: var(--a11y-cur-arrow) !important;
+}
+body:is(.a11y-cursor-1, .a11y-cursor-2) :is(a[href], button, [role="button"], label[for], summary, select,
+input[type="checkbox"], input[type="radio"], input[type="submit"], input[type="button"], .local-a11y-option):not(:disabled),
+body:is(.a11y-cursor-1, .a11y-cursor-2) :is(a[href], button, [role="button"], .local-a11y-option) *:not(:disabled) {
+    cursor: var(--a11y-cur-hand) !important;
+}
+body:is(.a11y-cursor-1, .a11y-cursor-2) :is(textarea, [contenteditable="true"],
+input:not([type="checkbox"], [type="radio"], [type="submit"], [type="button"], [type="range"], [type="file"])):not(:disabled) {
+    cursor: var(--a11y-cur-text) !important;
+}
+
+/* Focus Mode - D52: converted from a toggle into a 3-level stepper (see
+   DECISIONS.md D52 for why a stepper instead of leaving it a toggle and
+   adding new options alongside it). Each level accumulates the previous
+   one's rules - since only one `a11y-focus-mode-N` class is ever applied
+   at a time (same single-active-class stepper mechanism as contrast/
+   textSize/etc., see amd/src/effects.js::computeClassList()), "accumulate"
+   here means level 2's and level 3's selector lists *repeat* level 1's
+   (and, for level 3, level 2's) rules via :is() groups rather than relying
+   on multiple classes being present together - there is always exactly one.
+
+   Level 1 (unchanged from the original toggle's behaviour): hide as much
+   non-essential Moodle chrome as possible, keeping only the top navbar and
+   the content area - left course-index drawer, right blocks drawer
+   (#theme_boost-drawers-blocks - the id theme_boost/drawers.mustache
+   actually renders it with; the id this rule used before,
+   #theme_boost-drawers-primary, is a *different* drawer - the small-screen
+   main-nav one - left in the list below too, but it was never the blocks
+   drawer, so the real one was never hidden by id on the standard
+   drawers.mustache layout, only incidentally on the columns2/secure
+   layouts via [data-region="blocks-column"]), mobile primary-nav drawer,
+   secondary course tabs, drawer toggle buttons, breadcrumb, and the site
+   footer - centring the remaining content to a plain 900px column.
+
+   Level 2 ("Comfortable reading") adds: strip the
+   card look Boost's own CSS puts on .main-inner (#topofscroll) - solid
+   white background, 8px border-radius - so the content blends into the
+   page instead of floating on it as a distinct box (confirmed live this
+   is the *only* real card/shadow surface Boost itself renders here -
+   individual sections/activities carry no background/border/shadow of
+   their own on this theme); the same for any Bootstrap .card/.alert/.box/
+   .well a course page's own content might use. Replaces level 1's crude
+   900px cap with an actual reading-width limit in `ch` (character) units -
+   the unit meant exactly for this, staying correct regardless of what
+   font-size another active option (Tamanho do Texto, etc.) has already
+   set - plus a bit of vertical breathing room now that the white card
+   background is gone (was previously provided "for free" by the card's
+   own padding reading like margin).
+
+   Level 3 ("Somente texto"/"Text only") adds on top of level 1+2: hides
+   <img>/<video>/<iframe> and any element marked decorative
+   (`aria-hidden="true"`) that is not itself, and is not inside, an
+   interactive control (a decorative aria-hidden icon glued to a real link
+   is fine to hide; an icon-only *button* would become invisible and
+   unusable if hidden, so those are excluded) - leaving text and links.
+   This never touches, under any circumstance: this plugin's own panel/FAB
+   (already true for free - both mount directly on <body>, never inside
+   #page, see D51) and virtual keyboard (same - see amd/src/
+   virtual_keyboard.js); any <form> or mod_quiz question block (`.que`,
+   covers both an in-progress attempt and a finished review, whichever the
+   response controls happen to be, plus anything else in the question's own
+   text/media - hiding part of a question or its answer would be a serious
+   bug in an assessment context, so the whole block is excluded rather than
+   trying to be clever about exactly which part is the "response"); the
+   Atto/TinyMCE text editor; and MathJax's rendered output (`.MathJax`/
+   `mjx-container` - neither actually contains an <img>/<video>/<iframe>
+   today, so only the aria-hidden sweep could ever reach into one, but it's
+   excluded explicitly rather than relying on that happening to stay true).
+
+   D52 also settles a conflict with Hide Images (hideImages): level 3
+   already hides images by itself, so hideImages becomes redundant at that
+   point - level 3 always wins (this rule here doesn't need to know or care
+   whether hideImages is separately on), and the panel is kept honest about
+   it by amd/src/main.js::isHideImagesForced() / classes/output/panel.php's
+   $hideimagesforced, which render hideImages as active-but-disabled with
+   an explanatory note instead of letting it claim to be "off" while images
+   are still visibly hidden. */
+
+/*
+Focus mode level 1 (hides non-essential chrome, centres content).
+
+Styleguide 11.6.1.
+*/
+body:is(.a11y-focus-mode-1, .a11y-focus-mode-2, .a11y-focus-mode-3) #theme_boost-drawers-courseindex,
+body:is(.a11y-focus-mode-1, .a11y-focus-mode-2, .a11y-focus-mode-3):not([id^="page-mod-quiz-"]) #theme_boost-drawers-blocks,
+body:is(.a11y-focus-mode-1, .a11y-focus-mode-2, .a11y-focus-mode-3) #theme_boost-drawers-primary,
+body:is(.a11y-focus-mode-1, .a11y-focus-mode-2, .a11y-focus-mode-3) .drawertoggle:not(.navbar .drawertoggle),
+body:is(.a11y-focus-mode-1, .a11y-focus-mode-2, .a11y-focus-mode-3):not([id^="page-mod-quiz-"]) [data-region="blocks-column"],
+body:is(.a11y-focus-mode-1, .a11y-focus-mode-2, .a11y-focus-mode-3) #page-content .breadcrumb,
+body:is(.a11y-focus-mode-1, .a11y-focus-mode-2, .a11y-focus-mode-3) footer#page-footer,
+body:is(.a11y-focus-mode-1, .a11y-focus-mode-2, .a11y-focus-mode-3) .navbar .nav-item:not(:first-child) {
+    display: none !important;
+}
+body.a11y-focus-mode-1 #region-main,
+body.a11y-focus-mode-1 #region-main-box {
+    max-width: 900px !important;
+    margin: 0 auto !important;
+}
+
+/*
+Focus mode level 2 (adds: strips card decoration, ~70ch reading width).
+
+Styleguide 11.6.2.
+*/
+body:is(.a11y-focus-mode-2, .a11y-focus-mode-3) .main-inner,
+body:is(.a11y-focus-mode-2, .a11y-focus-mode-3) #region-main .card,
+body:is(.a11y-focus-mode-2, .a11y-focus-mode-3) #region-main .card-body,
+body:is(.a11y-focus-mode-2, .a11y-focus-mode-3) #region-main .box,
+body:is(.a11y-focus-mode-2, .a11y-focus-mode-3) #region-main .well {
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+body:is(.a11y-focus-mode-2, .a11y-focus-mode-3) #region-main,
+body:is(.a11y-focus-mode-2, .a11y-focus-mode-3) #region-main-box {
+    max-width: 70ch !important;
+    margin: 32px auto !important;
+}
+
+/*
+Focus mode level 3 (adds: hides images/video/iframes/decorative elements).
+
+Styleguide 11.6.3.
+*/
+body.a11y-focus-mode-3 #page img:not(:is(form, .que, .editor_atto, .tox-tinymce) *),
+body.a11y-focus-mode-3 #page video:not(:is(form, .que, .editor_atto, .tox-tinymce) *),
+body.a11y-focus-mode-3 #page iframe:not(:is(form, .que, .editor_atto, .tox-tinymce) *) {
+    display: none !important;
+}
+/* stylelint-disable selector-type-no-unknown -- mjx-container is a real
+   custom element MathJax renders its output into; stylelint's default HTML
+   tag allowlist doesn't include custom elements. See the comment further
+   up this section for why it's excluded here at all. */
+body.a11y-focus-mode-3 #page [aria-hidden="true"]:not(
+:is(a, button, [role="button"], form, .que, .editor_atto, .tox-tinymce, .MathJax, mjx-container, .local-a11y-br > *),
+:is(a, button, [role="button"], form, .que, .editor_atto, .tox-tinymce, .MathJax, mjx-container) *
+) {
+    /* stylelint-enable selector-type-no-unknown */
+    display: none !important;
+}
+
+/* ===========================================================================
+   CONTENT WIDTH (3-level stepper)
+   Overrides .main-inner's own max-width:830px cap (Boost's reading-column
+   card) by setting a min-width instead - min-width always wins over
+   max-width in the CSS used-value algorithm, so this doesn't need to beat
+   the theme's rule on specificity. Capped with min() against a vw ceiling
+   so it can never force horizontal overflow on a narrower viewport -
+   verified with no overflow down to 375px. See D85.
+
+   Styleguide 11.7.
+
+   D95 follow-up: scoped to `#page:not(.show-drawer-left):not(.show-drawer-
+   right)` - Boost's own "limitedwidth" layout positions an OPEN drawer
+   with a `right`/`left` calc() hardcoded against .main-inner's *default*
+   830px width (`:has(#page.drawers.show-drawer-left) .drawer-left { right:
+   min(calc(50% + 830px/2 - 285px/2 + ...), ...) }`, confirmed live in the
+   compiled theme CSS) - it has no way to know this min-width override
+   exists, so widening .main-inner while a drawer is open just pushes real
+   content left, under the still-830px-positioned drawer (confirmed live:
+   the "Announcements" row and "Course" tab both landed partially behind
+   the open course-index drawer). Reproducing Boost's own calc() with our
+   wider value substituted would be the "complete" fix, but ties this rule
+   to the exact formula of a compiled, versioned theme stylesheet we don't
+   own - fragile across Moodle releases. Simplest safe choice instead:
+   content only widens while no drawer is open; closing the drawer (either
+   the user's own doing, or because the page never opened one) restores
+   the widen effect with no overlap risk, since nothing then occupies that
+   horizontal space to begin with.
+   =========================================================================== */
+body.a11y-content-width-1 #page:not(.show-drawer-left):not(.show-drawer-right) .main-inner {
+    /* stylelint-disable-next-line csstree/validator -- see the drawer-format
+       width: min() comment further up this file; same tooling limitation,
+       not a real bug. */
+    min-width: min(1000px, 90vw) !important;
+}
+body.a11y-content-width-2 #page:not(.show-drawer-left):not(.show-drawer-right) .main-inner {
+    /* stylelint-disable-next-line csstree/validator -- see the drawer-format
+       width: min() comment further up this file; same tooling limitation,
+       not a real bug. */
+    min-width: min(1300px, 90vw) !important;
+}
+body.a11y-content-width-3 #page:not(.show-drawer-left):not(.show-drawer-right) .main-inner {
+    /* stylelint-disable-next-line csstree/validator -- see the drawer-format
+       width: min() comment further up this file; same tooling limitation,
+       not a real bug. */
+    min-width: min(1600px, 90vw) !important;
+}
+
+/* ===========================================================================
+   MAGNIFIER (amd/src/magnifier.js)
+   A circular window (this element) clipping a cloned, transform-scaled copy
+   of #page (its one child, .local-a11y-magnifier__content) - see D42 for
+   the full technique and the coordinate-mapping math amd/src/magnifier.js
+   uses to keep the point under the pointer centred in the lens.
+
+   z-index 99987, deliberately between the overlay (99988) and sr-pill
+   (99986): above Reading Guide/Mask (99985/99984) so neither one's line/
+   dimming band visibly crosses through the magnified content (which would
+   look broken - the whole point of the lens is a clear, accurate zoomed
+   view), but below the FAB/panel/overlay stack (99988-99990) so opening
+   the panel is never obscured by the lens chasing the pointer nearby -
+   same reasoning D38 already applied to Reading Guide/Mask's own z-index.
+
+   Not `.local-a11y-root` (see amd/src/magnifier.js::start() for why) -
+   aria-hidden + `inert` (set in JS) cover the "decorative, invisible to
+   the accessibility tree" requirement directly instead. pointer-events:
+   none throughout, same as Reading Guide/Mask, so clicks/hover always
+   reach the real page underneath - including "Cursor" (big cursor): with
+   nothing here to intercept the pointer, the browser resolves `cursor`
+   from whatever real element is under it, so a custom big cursor already
+   shows through the lens with no extra rule needed here. */
+
+/*
+Magnifier lens and its clipped, scaled content.
+
+Styleguide 12.
+*/
+.local-a11y-magnifier {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    overflow: hidden;
+    pointer-events: none;
+    border: 3px solid var(--a11y-border-strong, #d1d5db);
+    box-shadow: 0 10px 30px -6px rgba(0, 0, 0, 0.35), 0 0 0 2px rgba(255, 255, 255, 0.6) inset;
+    background: var(--a11y-bg, #fff);
+    z-index: 99987;
+    will-change: transform;
+}
+.local-a11y-magnifier__content {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: 0 0;
+    will-change: transform, filter;
+}
+
+/* ===========================================================================
+   VLIBRAS INTEGRATION (D54, selector corrected in D56)
+   Hides the third-party local_vlibras plugin's own floating button with
+   pure CSS - never touches its DOM (see DECISIONS.md D54 for why: its
+   widget keeps its own JS state/listeners once revealed, which a
+   display:none/block toggle can never disturb the way removing or
+   re-parenting a node would).
+
+   `#vlibras-access-wrapper` is the one selector this relies on - and it
+   took a second try to get right (D56): the original guess, `[vw]`, is
+   real (local_vlibras's own hardcoded PHP shell) but turned out to be
+   irrelevant - the actual, visible, interactive VLibras button is built
+   entirely inside an **open shadow root** attached to
+   `#vlibras-access-wrapper`, a separate element the *remote*
+   vlibras-plugin.js script creates directly under <body>, unrelated to
+   `[vw]`. Confirmed live (not assumed): `el.shadowRoot !== null` from
+   ordinary page script only returns non-null for an *open* shadow root,
+   and its innerHTML showed `<div id="vlibras-access">` wrapping
+   `<button id="vlibras-button">`, styled by a <style> tag that also lives
+   *inside* the shadow root - completely unreachable by any selector in
+   this stylesheet, by spec, not a bug on either side. Hiding still works
+   with a plain selector, though: CSS can't select *into* an open shadow
+   tree, but hiding the *host* element (`display: none` right here) hides
+   everything nested in its shadow tree too, the same as it would for
+   ordinary light-DOM children.
+
+   classes/integration/vlibras.php::WIDGET_SELECTOR is the single source
+   of truth for this exact string; amd/src/vlibras_integration.js checks
+   the same selector at runtime (with a delay, since - unlike `[vw]` -
+   this element is built by a remote script asynchronously, not present
+   in the initial HTML) and logs a developer-only warning if it ever stops
+   matching anything - update all three if this ever needs to change
+   again. If the selector doesn't match anything, these two rules simply
+   do nothing, which is the correct, already-safe CSS behaviour: worst
+   case both floating buttons show up, never a broken page.
+
+   Two body classes, both required together to *reveal* the widget:
+   - `a11y-vlibras-integrated` - admin-controlled (classes/hook_callbacks.php),
+     same on every request regardless of who's viewing the page. On its own
+     it only ever hides.
+   - `a11y-sign-language` - the normal per-user toggle, added the same way
+     every other boolean option's class is (Effects.apply(), classes/
+     manager.php::get_boolean_class_map()). On its own (say, a stale value
+     from before the integration was ever turned on) it matches no rule at
+     all and changes nothing.
+
+   D57 added a second host, `#vlibras-app-root` - VLibras' own avatar/
+   interpreter UI, which amd/src/vlibras_integration.js now opens with a
+   simulated click on the button inside #vlibras-access-wrapper's shadow
+   root (see classes/integration/vlibras.php::OPEN_BUTTON_ID) rather than
+   through CSS alone (CSS cannot dispatch a click). The rule below is a
+   backstop, not the primary close mechanism: that same JS module also
+   simulates a click on VLibras' own "Fechar" button when signLanguage
+   turns off, but if that ever fails (its own docblock explains when/why -
+   classes/integration/vlibras.php::CLOSE_BUTTON_ARIA_LABEL not matching
+   anything any more), this rule still guarantees the avatar disappears
+   visually the instant the integration class or the per-user class is
+   gone, the same safety guarantee #vlibras-access-wrapper's own hiding
+   rule above already relies on. */
+
+/*
+VLibras integration (hide by default, reveal via the signLanguage toggle).
+
+Styleguide 13.
+*/
+body.a11y-vlibras-integrated #vlibras-access-wrapper {
+    display: none !important;
+}
+body.a11y-vlibras-integrated.a11y-sign-language #vlibras-access-wrapper {
+    display: block !important;
+}
+body.a11y-vlibras-integrated:not(.a11y-sign-language) #vlibras-app-root {
+    display: none !important;
+}
+
+
+/* Images that are the only content of a link or button keep naming it: hidden visually, not removed. */
+body.a11y-hide-images :is(#page, .navbar, .drawer-left, .drawer-right) :is(a, button) img {
+    opacity: 0 !important;
+}
+
+/* The search box removes the input's own outline, so the whole box shows focus. */
+.local-a11y-panel__search:focus-within {
+    outline: 2px solid var(--local-a11y-accent, var(--a11y-accent));
+    outline-offset: 2px;
+}
+
+/* Printing: no floating UI, and paper does not need screen colour filters. */
+@media print {
+    .local-a11y-root {
+        display: none !important;
+    }
+    html {
+        filter: none !important;
+    }
+}
+
+/* Screen-reader-only announcements (panel search and level changes). */
+.local-a11y-live {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* Floating pieces do not sit on top of each other: pills stack, and everything clears the keyboard. */
+.local-a11y-sr-pill ~ .local-a11y-sr-pill {
+    bottom: 96px;
+}
+body:has(> .local-a11y-vk) .local-a11y-sr-pill,
+body:has(> .local-a11y-vk) .local-a11y-face-hud {
+    bottom: calc(var(--local-a11y-vk-h, 248px) + 12px) !important;
+}
+body:has(> .local-a11y-vk) .local-a11y-sr-pill ~ .local-a11y-sr-pill {
+    bottom: calc(var(--local-a11y-vk-h, 248px) + 84px) !important;
+}
+body:has(> .local-a11y-vk) :is(.local-a11y-panel--bottom-right, .local-a11y-panel--bottom-left):not(.local-a11y-panel--drawer) {
+    bottom: calc(var(--local-a11y-vk-h, 248px) + 8px);
+    max-height: calc(100vh - var(--local-a11y-vk-h, 248px) - 16px);
+}
