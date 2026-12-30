@@ -4,6 +4,18 @@ All notable changes to `local_a11y` are documented here.
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-30
+
+Accessibility, security, privacy and performance fixes from an internal audit.
+
+### Upgrading
+
+- Run the upgrade (Site administration → Notifications); it also purges the caches.
+- The stylesheet is now `a11y.css` (was `styles.css`): adjust any custom reference to it.
+- The panel accent colour may look darker: light colours are adjusted to stay readable.
+- If you use VLibras, check that "Sign Language" is ticked in the plugin settings.
+- See "Desempenho" in the README to compress and cache MediaPipe on the web server.
+
 ### Fixed
 
 - Privacy: visitor choices are carried into an account only when made in the same tab up to 10 minutes before the login, and are always removed from the browser on login; face calibration is kept per user.
