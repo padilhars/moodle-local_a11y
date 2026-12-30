@@ -79,7 +79,7 @@ window.A11Y_DATA=(function(){
     screenReader:[['Passe o mouse sobre um texto para destacá-lo.','Clique no texto destacado para ouvi-lo em voz alta.'],['Hover any text to highlight it.','Click the highlighted text to hear it read aloud.']],
     virtualKeyboard:[['Clique em um campo de texto e digite pelas teclas na tela.'],['Click a text field and type with the on-screen keys.']],
     voiceCommands:[['Diga, por exemplo: "aumentar texto", "alto contraste", "modo escuro" ou "restaurar".','Nesta demonstração, toque nos comandos em vez de falar.'],['Say, for example: "increase text", "high contrast", "dark mode" or "reset".','In this demo, tap the commands instead of speaking.']],
-    faceNavigation:[['Olhe para a câmera e clique em Calibrar. Mova a cabeça para mover o cursor.','Para clicar, abra a boca ou pisque os dois olhos por cerca de 1 segundo.'],['Look at the camera and click Calibrate. Move your head to move the cursor.','To click, open your mouth or blink both eyes for about 1 second.']]
+    faceNavigation:[['Olhe para a câmera e clique em Calibrar, ou aguarde 5 segundos. Mova a cabeça para mover o cursor.','Para clicar, abra a boca ou pisque os dois olhos por cerca de 1 segundo.'],['Look at the camera and click Calibrate, or wait 5 seconds. Move your head to move the cursor.','To click, open your mouth or blink both eyes for about 1 second.']]
   };
   function defaults(){var o={};OPTS.forEach(function(x){o[x.id]=x.k==='toggle'?false:0});return o}
   function levelLabel(opt,v,lang){var i=lang==='en'?1:0;return LV[opt.lv][v][i]}
