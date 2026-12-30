@@ -54,12 +54,13 @@ final class privacy_provider_test extends \advanced_testcase {
         $result = provider::get_metadata($collection);
 
         $items = $result->get_collection();
-        $this->assertCount(3, $items);
+        $this->assertCount(4, $items);
 
         $names = array_map(fn($item) => $item->get_name(), $items);
         $this->assertContains(\local_a11y\manager::PREFERENCE_NAME, $names);
         $this->assertContains('speechrecognitionservice', $names);
         $this->assertContains('facenavigationcdn', $names);
+        $this->assertContains('speechsynthesisservice', $names);
     }
 
     /**

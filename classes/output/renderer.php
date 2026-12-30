@@ -58,7 +58,7 @@ class renderer extends \plugin_renderer_base {
      */
     public function render_nofouc_script(): string {
         $isloggedin = isloggedin() && !isguestuser();
-        // Null means "no preference saved yet": amd/src/storage.js then migrates the guest values.
+        // Null means "no preference saved yet": amd/src/storage.js may then carry the guest values over.
         $stored = $isloggedin ? get_user_preferences(manager::PREFERENCE_NAME) : null;
 
         // Only trust the server-rendered value when we actually know it
@@ -78,6 +78,7 @@ class renderer extends \plugin_renderer_base {
         // Disabled options are kept here (the class maps below ignore them), so saving does not drop them.
         $serversettings = $stored === null ? 'null'
             : json_encode(manager::sanitize_settings(json_decode($stored, true), false), $jsonflags);
+        $loggedinjs = $isloggedin ? 'true' : 'false';
         $preferencename = json_encode(manager::PREFERENCE_NAME, $jsonflags);
         // Only options the admin left enabled: localStorage and old preferences may still hold others.
         $enabled = array_flip(config::enabled_features());
@@ -89,7 +90,8 @@ class renderer extends \plugin_renderer_base {
     try {
         var settings = {$serversettings};
         window.localA11yServerSettings = settings;
-        if (!settings) {
+        // Never for a logged-in user: what is in this browser may be somebody else's.
+        if (!settings && !{$loggedinjs}) {
             var raw = window.localStorage ? window.localStorage.getItem({$preferencename}) : null;
             settings = raw ? JSON.parse(raw) : null;
         }

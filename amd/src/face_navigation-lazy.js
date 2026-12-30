@@ -148,7 +148,8 @@ const fetchVerifiedBlobUrl = async(url, expectedSha256Base64, mimeType) => {
 // re-opens the camera and restores this calibration WITHOUT recalibrating, so
 // the feature keeps working seamlessly across pages. Cleared only when the
 // user turns the feature off (so re-enabling requires a fresh calibration).
-const CALIB_KEY = 'local_a11y_face_calibration';
+// Per person, like the consent: the next user of this tab must not inherit the pose.
+const CALIB_KEY = `local_a11y_face_calibration:${(window.M && window.M.cfg && window.M.cfg.userId) || 0}`;
 
 /**
  * Persist the current neutral pose + sensitivity to sessionStorage, so

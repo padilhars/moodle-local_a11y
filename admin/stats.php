@@ -215,7 +215,7 @@ if (empty($rows)) {
         $table->data[] = [
             s($label),
             $row->counter,
-            userdate($row->timemodified),
+            userdate($row->timemodified, get_string('strftimedate', 'langconfig')),
         ];
     }
     echo html_writer::table($table);

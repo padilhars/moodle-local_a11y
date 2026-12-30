@@ -6,6 +6,8 @@ All notable changes to `local_a11y` are documented here.
 
 ### Fixed
 
+- Privacy: visitor choices are carried into an account only when made in the same tab up to 10 minutes before the login, and are always removed from the browser on login; face calibration is kept per user.
+- Privacy texts: statistics description, jsDelivr download, remote speech voices (also declared in the Privacy API) and the fact that a profile can be inferred; the report shows dates without the time.
 - Panel contrast (WCAG 1.4.3 / 1.4.11) in all four contrast modes: a light accent colour is darkened automatically (lightened for text and states in dark mode), and level dots, search box border and four profile icon colours are stronger.
 - Higher-contrast default colours for link, button and reading-guide highlights (a saved former default is upgraded too).
 - The accessibility button is the first Tab stop.

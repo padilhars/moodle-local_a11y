@@ -112,6 +112,9 @@ class provider implements
         $items->add_external_location_link('facenavigationcdn', [
             'ipaddress' => 'privacy:metadata:facenavigationcdn:ipaddress',
         ], 'privacy:metadata:facenavigationcdn');
+        $items->add_external_location_link('speechsynthesisservice', [
+            'text' => 'privacy:metadata:speechsynthesisservice:text',
+        ], 'privacy:metadata:speechsynthesisservice');
         return $items;
     }
 
