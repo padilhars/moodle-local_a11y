@@ -39,10 +39,9 @@ import {setUserPreference} from 'core_user/repository';
 // this file).
 const PREFERENCE_NAME = 'local_a11y_settings';
 
-// Guest choices are only carried into an account when made in this same tab, moments before
-// the login: on a shared computer, anything else may belong to somebody else.
-const GUEST_KEY = 'local_a11y_guest_at';
-const GUEST_CARRY_MS = 10 * 60 * 1000;
+// This tab's copy of a guest choice, and when it was made. The login side of it is in
+// classes/output/renderer.php::render_nofouc_script(), which has to run before Moodle's own code.
+const GUEST_KEY = 'local_a11y_guest';
 
 export const DEFAULT_SETTINGS = {
     readableFont: false,
@@ -173,28 +172,10 @@ const readLocalStorage = () => {
 const writeLocalStorage = (settings) => {
     try {
         window.localStorage.setItem(PREFERENCE_NAME, JSON.stringify(settings));
-        window.sessionStorage.setItem(GUEST_KEY, Date.now());
+        window.sessionStorage.setItem(GUEST_KEY, JSON.stringify({at: Date.now(), settings}));
     } catch (e) {
         // Storage full/unavailable (private browsing) - silently ignore, matching
         // the prototype's "best effort" persistence.
-    }
-};
-
-/**
- * Remove the guest settings from this browser, returning them only if they can be attributed
- * to the person who has just logged in.
- *
- * @return {Object|null}
- */
-const takeGuestSettings = () => {
-    const local = readLocalStorage();
-    try {
-        const at = Number(window.sessionStorage.getItem(GUEST_KEY));
-        window.sessionStorage.removeItem(GUEST_KEY);
-        window.localStorage.removeItem(PREFERENCE_NAME);
-        return Date.now() - at < GUEST_CARRY_MS ? local : null;
-    } catch (e) {
-        return null;
     }
 };
 
@@ -209,15 +190,13 @@ export const getSettings = async(isLoggedIn) => {
         return sanitize(readLocalStorage());
     }
 
-    // Always cleared, so it cannot come back after logout.
-    const local = takeGuestSettings();
-
     // The saved preference is already in the page (renderer::render_nofouc_script()), so no
     // request is needed; null means nothing was saved yet.
     if (window.localA11yServerSettings) {
         return sanitize(window.localA11yServerSettings);
     }
 
+    const local = window.localA11yGuestSettings;
     if (local) {
         const migrated = sanitize(local);
         await saveSettings(migrated, true);

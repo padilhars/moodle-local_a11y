@@ -169,6 +169,29 @@ JS;
     }
 
     /**
+     * Moves the keyboard focus to an element, so the next key press goes to it.
+     *
+     * @Given /^I focus the accessibility element "(?P<selector>[^"]*)"$/
+     * @param string $selector CSS selector.
+     */
+    public function i_focus_the_accessibility_element(string $selector): void {
+        $this->find('css', $selector)->focus();
+    }
+
+    /**
+     * Guest settings in localStorage with no sign that this tab made them.
+     *
+     * @Given /^somebody else left the accessibility settings "(?P<option>\w+)" in this browser$/
+     * @param string $option A toggle option id.
+     */
+    public function somebody_else_left_accessibility_settings(string $option): void {
+        $this->getSession()->executeScript(
+            "window.sessionStorage.clear();"
+            . "window.localStorage.setItem('local_a11y_settings', JSON.stringify({" . $option . ": true}));"
+        );
+    }
+
+    /**
      * Assert amd/src/silence_media.js actually muted (or left alone) the
      * video inserted by the step above - checking the live `muted` IDL
      * property, which no generic Behat step can read (only DOM attributes/

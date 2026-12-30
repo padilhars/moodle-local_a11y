@@ -6,6 +6,7 @@ All notable changes to `local_a11y` are documented here.
 
 ### Fixed
 
+- A visitor's choices now really follow them into their account at login: Moodle's own code erases browser storage on the login page (5.0 to 5.2) or when the login changes (5.3), so they were often lost.
 - Face Navigation camera errors are shown in the site language (the translations existed but were never found); loading failures and missing HTTPS have their own messages.
 - The Voice Commands help lists every command; on pages in other languages the recognition listens for English.
 - Outdated code comments and documentation statements.
@@ -13,6 +14,7 @@ All notable changes to `local_a11y` are documented here.
 ### Changed
 
 - Moodle 5.1 is now tested by CI.
+- Behaviour tests for the Screen Reader and links, keyboard help, disabled options, shared computers and saving grades with a colour filter.
 
 ## [1.3.0] - 2026-12-30
 

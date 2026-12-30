@@ -90,6 +90,16 @@ class renderer extends \plugin_renderer_base {
     try {
         var settings = {$serversettings};
         window.localA11yServerSettings = settings;
+        if ({$loggedinjs}) {
+            // Only the copy made by this tab (amd/src/storage.js) in the last 10 minutes is carried over.
+            // It lives in sessionStorage because Moodle's login page empties localStorage (5.0 to 5.2),
+            // and is taken here because 5.3 empties both when the login changes. Both are removed, so
+            // nothing reaches somebody else or comes back after logout.
+            var guest = JSON.parse(window.sessionStorage.getItem('local_a11y_guest') || 'null');
+            window.sessionStorage.removeItem('local_a11y_guest');
+            window.localStorage.removeItem({$preferencename});
+            window.localA11yGuestSettings = guest && Date.now() - guest.at < 600000 ? guest.settings : null;
+        }
         // Never for a logged-in user: what is in this browser may be somebody else's.
         if (!settings && !{$loggedinjs}) {
             var raw = window.localStorage ? window.localStorage.getItem({$preferencename}) : null;

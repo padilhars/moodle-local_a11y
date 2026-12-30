@@ -364,3 +364,84 @@ Feature: Accessibility panel
   # with a live video preview in ~5s - see DECISIONS.md D79) - that live
   # verification, not a Behat scenario, is this option's regression
   # coverage until (if ever) this Behat site is also served over HTTPS.
+
+  # Regression tests for defects found by the 2026 audit: each one checks what the person
+  # can do, not only that an element or a class exists.
+  Scenario: With the Screen Reader on, links still take the user to their destination
+    Given the following "activities" exist:
+      | activity | course | name    | content             |
+      | page     | A11Y1  | Read me | Destination reached |
+    And I reload the page
+    And I click on "#local-a11y-fab" "css_element"
+    And I click on "#local-a11y-panel [data-category-id='advanced'] [data-action='toggle-category']" "css_element"
+    And I click on "#local-a11y-panel [data-option-id='screenReader']" "css_element"
+    And ".local-a11y-sr-pill" "css_element" should exist
+    And I click on "#local-a11y-panel [data-action='close']" "css_element"
+    When I click on "Read me" "link" in the "#region-main" "css_element"
+    Then I should see "Destination reached"
+
+  Scenario: The help button works from the keyboard without switching the option on
+    Given I click on "#local-a11y-fab" "css_element"
+    And I click on "#local-a11y-panel [data-category-id='navigation'] [data-action='toggle-category']" "css_element"
+    When I focus the accessibility element "#local-a11y-panel [data-option-id='readingGuide'] .local-a11y-help-btn"
+    And I press the enter key
+    Then "#local-a11y-panel [data-option-id='readingGuide'] .local-a11y-help-btn[aria-expanded='true']" "css_element" should exist
+    And ".local-a11y-reading-guide" "css_element" should not exist
+
+  Scenario: An option disabled by the administrator is not applied from a saved preference
+    Given the following config values are set as admin:
+      | enabledfeatures | highlightLinks | local_a11y |
+    And the following "user preferences" exist:
+      | user  | preference          | value                                      |
+      | admin | local_a11y_settings | {"hideImages":true,"highlightLinks":true} |
+    When I reload the page
+    Then "body.a11y-highlight-links" "css_element" should exist
+    And "body.a11y-hide-images" "css_element" should not exist
+
+  Scenario: A visitor's choice follows them into their account when they log in straight away
+    Given the following "users" exist:
+      | username | firstname | lastname |
+      | student1 | Sam       | Student  |
+    And I log out
+    And I click on "#local-a11y-fab" "css_element"
+    And I click on "#local-a11y-panel [data-option-id='highlightLinks']" "css_element"
+    And "body.a11y-highlight-links" "css_element" should exist
+    And I visit "/login/index.php"
+    And I set the field "username" to "student1"
+    And I set the field "password" to "student1"
+    When I press "Log in"
+    Then "body.a11y-highlight-links" "css_element" should exist
+    When I reload the page
+    Then "body.a11y-highlight-links" "css_element" should exist
+
+  Scenario: Settings left in the browser by somebody else are not given to the next person
+    Given the following "users" exist:
+      | username | firstname | lastname |
+      | student1 | Sam       | Student  |
+    And I log out
+    And somebody else left the accessibility settings "highlightLinks" in this browser
+    When I log in as "student1"
+    Then "body.a11y-highlight-links" "css_element" should not exist
+    When I reload the page
+    Then "body.a11y-highlight-links" "css_element" should not exist
+
+  Scenario: Grades can still be saved with a colour filter on
+    Given the following "users" exist:
+      | username | firstname | lastname |
+      | student1 | Sam       | Student  |
+    And the following "course enrolments" exist:
+      | user     | course | role    |
+      | student1 | A11Y1  | student |
+    And the following "grade items" exist:
+      | itemname   | course |
+      | Manual one | A11Y1  |
+    And I click on "#local-a11y-fab" "css_element"
+    And I click on "#local-a11y-panel [data-category-id='color'] [data-action='toggle-category']" "css_element"
+    And I click on "#local-a11y-panel [data-option-id='invertColors']" "css_element"
+    And "html.a11y-invert, body.a11y-invert" "css_element" should exist
+    And I am on the "A11y course" "grades > Grader report > View" page
+    And I turn editing mode on
+    When I give the grade "55.00" to the user "Sam Student" for the grade item "Manual one"
+    And I press "Save changes"
+    And I turn editing mode off
+    Then I should see "55.00" in the "user-grades" "table"
