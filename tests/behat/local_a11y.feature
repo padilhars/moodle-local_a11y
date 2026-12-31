@@ -335,6 +335,7 @@ Feature: Accessibility panel
     And I click on "#local-a11y-panel [data-option-id='magnifier']" "css_element"
     Then ".local-a11y-magnifier" "css_element" should exist
     And ".local-a11y-magnifier__content #page" "css_element" should exist
+    And ".local-a11y-magnifier__content [name]:not(meta)" "css_element" should not exist
     When I click on "#local-a11y-panel [data-option-id='magnifier']" "css_element"
     Then ".local-a11y-magnifier" "css_element" should not exist
 

@@ -2787,10 +2787,8 @@ body.a11y-content-width-3 #page:not(.show-drawer-left):not(.show-drawer-right) .
 
 /* ===========================================================================
    MAGNIFIER (amd/src/magnifier.js)
-   A circular window (this element) clipping a cloned, transform-scaled copy
-   of #page (its one child, .local-a11y-magnifier__content) - see D42 for
-   the full technique and the coordinate-mapping math amd/src/magnifier.js
-   uses to keep the point under the pointer centred in the lens.
+   A circular window (this element) clipping a scaled copy of the blocks under
+   the pointer (its child, .local-a11y-magnifier__content) - see D116.
 
    z-index 99987, deliberately between the overlay (99988) and sr-pill
    (99986): above Reading Guide/Mask (99985/99984) so neither one's line/

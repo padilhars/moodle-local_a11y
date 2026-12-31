@@ -14,33 +14,16 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Magnifier: a circular lens that follows the pointer (or the keyboard) and
- * magnifies the *real* #page content under it - not a font-size trick, an
- * actual zoomed reflection of the live DOM, including images and tables.
+ * Magnifier: a circular lens that follows the pointer (or the keyboard) and magnifies the
+ * #page content under it, images and tables included.
  *
- * Architecture (same lifecycle/JSDoc shape as reading_guide.js /
- * reading_mask.js: module-level vars, start()/stop()/sync(), no framework),
- * plus the requestAnimationFrame self-scheduling loop face_navigation.js
- * uses for its own per-frame cursor tracking - see render() below.
+ * Only what the lens can show is copied, never the whole page: the largest ancestor of the
+ * element under the pointer that stays under MAX_NODES elements, plus its nearby siblings. So
+ * the cost does not grow with the page. The copy sits inside empty shells of its real ancestors (display:contents), so the
+ * theme's selectors and inherited styles still apply to it. See DECISIONS.md D116.
  *
- * How the magnification itself works (no <canvas>, no external library):
- * #page is cloned once (cloneNode) into an inert, decorative copy sitting
- * inside a small `overflow:hidden` circular window (the lens). Every frame,
- * only two `transform` values are written (never top/left, never anything
- * that forces layout): one to move the lens window to the pointer, one to
- * translate+scale the clone so the point directly under the pointer stays
- * centred in the lens - see DECISIONS.md D42 for the full derivation, D45
- * for why iframe/video/audio are replaced with same-size placeholders in
- * the clone rather than shown or dropped outright, and D51 for why the
- * clone keeps `id="page"` (D42 originally stripped it; turned out the
- * theme's own layout CSS needs it, see buildClone() below) - and how it
- * stays in sync with Invert Colors/Color Adjustment/Saturation/Blue Light
- * Filter without ever re-cloning.
- *
- * Zoom (2x/3x/4x) is a toggle-internal control, not a separate panel
- * stepper - see D42 for why. `+`/`-` cycle it; arrow keys move the lens;
- * Esc turns the option off (via a self-disable custom event, the same
- * pattern amd/src/face_navigation.js uses for its own "Stop" button).
+ * Each frame writes two `transform` values: one moves the lens, one translates and scales the
+ * copy so the point under the pointer stays in the centre of the lens.
  *
  * @module     local_a11y/magnifier-lazy
  * @description A circular lens that follows the pointer/keyboard and magnifies real #page content.
@@ -48,7 +31,7 @@
  * @author     Jerônimo Medina Madruga <jeronimo.madruga@gmail.com>
  * @copyright  Universidade Federal de Pelotas - UFPel
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @version    0.1.0
+ * @version    0.2.0
  * @since      0.1.0
  */
 
@@ -57,6 +40,10 @@ const LENS_RADIUS = LENS_SIZE / 2;
 const ZOOM_LEVELS = [2, 3, 4];
 const ZOOM_DEFAULT = 2;
 const MOVE_STEP = 30;
+// The most elements ever copied at once.
+const MAX_NODES = 1500;
+// Shortest interval between two copies caused by changes to the same block.
+const REFRESH_MS = 250;
 
 let active = false;
 let lensEl = null;
@@ -64,40 +51,29 @@ let contentEl = null;
 let zoom = ZOOM_DEFAULT;
 let targetX = 0;
 let targetY = 0;
-let pageRect = null;
+let lastHit = null;
+let blocks = [];
+let dirty = false;
+let copiedAt = 0;
 let lastFilter = '';
 let rafId = null;
-let refreshScheduled = false;
-let lastCost = 0;
 let observer = null;
 let onMouseMove = null;
 let onKeyDown = null;
+let onInput = null;
 
 /**
- * Whether the user is currently typing/selecting in a form control - arrow
- * keys and +/- must behave normally there (move the text cursor, type a
- * literal "+"/"-", etc.) instead of being hijacked to move the lens/zoom,
- * same courtesy voice_commands.js and virtual_keyboard.js extend to text
- * entry elsewhere in this plugin.
+ * Whether the focused element accepts text input, where the shortcuts must not interfere.
  *
- * @return {Boolean} True if the currently focused element accepts text input.
+ * @return {Boolean}
  */
 const isTypingContext = () => {
     const el = document.activeElement;
-    if (!el) {
-        return false;
-    }
-    if (el.isContentEditable) {
-        return true;
-    }
-    const tag = el.tagName;
-    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+    return Boolean(el) && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName));
 };
 
 /**
- * Clamp a target lens-centre coordinate so the lens circle never goes
- * partially off-screen (mouse can already never leave the viewport; this
- * matters for the arrow-key path, which otherwise has no such limit).
+ * Keep the lens centre far enough from the edges for the whole circle to stay on screen.
  *
  * @param {Number} x The unclamped horizontal target.
  * @param {Number} y The unclamped vertical target.
@@ -109,199 +85,169 @@ const clampTarget = (x, y) => ({
 });
 
 /**
- * Move the zoom level by one step (+1 = zoom in, -1 = zoom out), clamped to
- * ZOOM_LEVELS - does not wrap.
+ * Move the zoom level by one step, without wrapping.
  *
  * @param {Number} direction +1 to zoom in, -1 to zoom out.
  * @return {void}
  */
 const zoomBy = (direction) => {
-    const idx = ZOOM_LEVELS.indexOf(zoom);
-    const nextIdx = Math.max(0, Math.min(ZOOM_LEVELS.length - 1, idx + direction));
-    zoom = ZOOM_LEVELS[nextIdx];
+    const next = ZOOM_LEVELS.indexOf(zoom) + direction;
+    zoom = ZOOM_LEVELS[Math.max(0, Math.min(ZOOM_LEVELS.length - 1, next))];
 };
 
 /**
- * (Re)build the magnified clone from the live #page, and replaces every
- * <iframe>/<video>/<audio> with a same-size, empty <div> (cloneNode does
- * not carry over their live playback/embed state - a cloned video shows a
- * blank frame and a cloned iframe would independently reload its src,
- * wasting bandwidth for a magnified view that would look wrong anyway;
- * better to show nothing there than something misleading). Sized, not
- * just removed outright (D45 - an earlier version did that): dropping the
- * element collapses the layout space it occupied, shifting everything
- * below it in the clone relative to the real page and breaking render()'s
- * pointer-to-content coordinate mapping for any content below one - a
- * page with, say, an embedded video partway down would show content
- * ~however-tall-that-video-was off from where the pointer actually is for
- * everything past it. Everything else - text, images, tables, SVGs, form
- * control values - clones faithfully.
+ * The blocks to copy for a given element: its largest ancestor inside #page that is still
+ * small, and the siblings of that ancestor close enough to show in the lens.
  *
- * The clone keeps its `id="page"` (D42 originally stripped it to keep
- * this plugin's own `#page`-scoped queries elsewhere - silence_media.js's
- * MutationObserver target, pause_media.js/silence_media.js's `#page
- * audio/video` selectors, virtual_keyboard.js's `#page input` selector -
- * from ever matching anything inside this inert copy). D51: keeping it
- * turned out to matter more than that risk - Boost's own layout CSS
- * requires the id (`#page.drawers .main-inner { width: 100%; ... }` is
- * what actually constrains the reading column's width; strip the id and
- * that rule stops matching *only* inside the clone, so the cloned column
- * renders far wider than the real one, wraps its text differently, and
- * silently drifts out of sync with the real page's layout the further
- * down you go - reproduced live: the lens showed a paragraph's worth of
- * content displaced from the real page by hundreds of pixels, confirmed
- * by comparing exact source/clone element widths (830px real vs 1571px
- * cloned for the same element) and by restoring the id as a one-line test
- * (width snapped back to 830px immediately). This is exactly the kind of
- * theme-CSS rule D49's manual padding/border copy was already patching
- * around one property at a time - restoring the id fixes the general
- * case instead of the next one of these to be discovered. The residual
- * risk this reopens (`#page img`/`#page input` in this plugin's own other
- * modules now also matching the clone's copies, since ids are technically
- * duplicated in the document once the clone exists) is real but low:
- * `getElementById`/`querySelector` single-match calls always resolve to
- * the real #page regardless (it exists earlier in document order, and
- * DOM lookups return the first match), and the clone lives inside
- * `lensEl`, which has `inert` set in start() below - inert already blocks
- * scripted `.focus()` on any descendant, so virtual_keyboard.js can never
- * actually interact with a clone's `<input>` even if its selector matches
- * one; pause_media.js's GIF-freeze matching a clone's `<img>` too is
- * harmless (freezing an already-inert decorative copy) and arguably more
- * consistent, not less. Nested ids were already left untouched before
- * this fix (Contrast's recolouring targets `#region-main` and friends by
- * id - see D42) - this just extends the same accepted trade-off to the
- * outermost id too, for the same reason: the theme "just works" inside
- * the magnified view for free when its own id-scoped CSS can see it.
- *
- * The clone is forced to #page's current on-screen width so it reflows
- * identically (same text wrapping, same table layout) - required for the
- * pointer-to-content coordinate mapping in render() to line up.
- *
- * @return {void}
+ * @param {Element} hit An element inside #page.
+ * @param {Element} page The #page element.
+ * @return {Element[]} Consecutive siblings; empty if the element itself is too big to copy.
  */
-const buildClone = () => {
-    const source = document.getElementById('page');
-    if (!source || !contentEl) {
-        return;
+const blocksFor = (hit, page) => {
+    const size = (el) => el.getElementsByTagName('*').length + 1;
+    if (size(hit) > MAX_NODES) {
+        return [];
     }
-    const clone = source.cloneNode(true);
-    // Never duplicate things that would run or load a second time.
-    clone.querySelectorAll('script, object, embed').forEach((el) => el.remove());
+    let el = hit;
+    while (el !== page && el.parentElement !== page && size(el.parentElement) <= MAX_NODES) {
+        el = el.parentElement;
+    }
+    const found = [el];
+    if (el === page) {
+        return found;
+    }
+    const rect = el.getBoundingClientRect();
+    let budget = MAX_NODES - size(el);
+    const take = (sibling, add) => {
+        if (!sibling) {
+            return false;
+        }
+        const other = sibling.getBoundingClientRect();
+        budget -= size(sibling);
+        if (budget < 0 || other.bottom < rect.top - LENS_RADIUS || other.top > rect.bottom + LENS_RADIUS) {
+            return false;
+        }
+        add(sibling);
+        return true;
+    };
+    while (take(found[0].previousElementSibling, (sibling) => found.unshift(sibling))) {
+        // Upwards.
+    }
+    while (take(found[found.length - 1].nextElementSibling, (sibling) => found.push(sibling))) {
+        // Downwards.
+    }
+    return found;
+};
 
-    const liveEls = source.querySelectorAll('iframe, video, audio');
-    clone.querySelectorAll('iframe, video, audio').forEach((el, i) => {
-        const rect = liveEls[i].getBoundingClientRect();
-        const placeholder = document.createElement('div');
-        placeholder.style.cssText = `display:inline-block;width:${rect.width}px;height:${rect.height}px`;
-        el.replaceWith(placeholder);
+/**
+ * The box around all the copied blocks, in viewport coordinates.
+ *
+ * @return {{left: Number, top: Number, width: Number, height: Number}}
+ */
+const blocksRect = () => {
+    const rects = blocks.map((el) => el.getBoundingClientRect()).filter((r) => r.width && r.height);
+    if (!rects.length) {
+        return {left: 0, top: 0, width: 0, height: 0};
+    }
+    const left = Math.min(...rects.map((r) => r.left));
+    const top = Math.min(...rects.map((r) => r.top));
+    return {
+        left,
+        top,
+        width: Math.max(...rects.map((r) => r.right)) - left,
+        height: Math.max(...rects.map((r) => r.bottom)) - top,
+    };
+};
+
+/**
+ * Make a copy safe to sit in the document: nothing runs or loads again, and its form fields
+ * cannot be submitted, take over a label, or uncheck the real radio buttons.
+ *
+ * @param {Element} source The element that was copied.
+ * @param {Element} copy Its deep clone, not yet in the document.
+ * @return {Element} The element to show.
+ */
+const neutralise = (source, copy) => {
+    const withSelf = (root, selector) => [...(root.matches(selector) ? [root] : []), ...root.querySelectorAll(selector)];
+    withSelf(copy, 'input, select, textarea, button, form, label').forEach((el) => {
+        ['name', 'id', 'form', 'for', 'action', 'autofocus'].forEach((attribute) => el.removeAttribute(attribute));
+        if (el.type === 'password' || el.type === 'hidden') {
+            el.value = '';
+            el.removeAttribute('value');
+        }
     });
+    withSelf(copy, 'script, object, embed').forEach((el) => el.remove());
 
-    // D49: #page's own padding/border - not just its width - has to be
-    // copied onto the clone explicitly too. Boost applies #page's padding
-    // via an id selector (varies per page/layout - seen "0 16px 0 48px" on
-    // the dashboard), and the clone lost its id (buildClone() above,
-    // D42/D45) so that rule never reaches it; the clone rendered with
-    // zero padding while render()'s coordinate math still measured
-    // distances from the real #page's padded (border-)box edge, throwing
-    // every mapped point off by exactly the missing padding - horizontally
-    // or vertically depending on which side a given page's padding falls
-    // on. Copying the 4 box-model properties that can shift where content
-    // starts inside the box (padding, border, box-sizing) fixes this for
-    // any page's padding, not just the one this was caught on.
-    const sourceStyle = getComputedStyle(source);
-    clone.style.boxSizing = sourceStyle.boxSizing;
-    clone.style.paddingTop = sourceStyle.paddingTop;
-    clone.style.paddingRight = sourceStyle.paddingRight;
-    clone.style.paddingBottom = sourceStyle.paddingBottom;
-    clone.style.paddingLeft = sourceStyle.paddingLeft;
-    clone.style.borderTopWidth = sourceStyle.borderTopWidth;
-    clone.style.borderRightWidth = sourceStyle.borderRightWidth;
-    clone.style.borderBottomWidth = sourceStyle.borderBottomWidth;
-    clone.style.borderLeftWidth = sourceStyle.borderLeftWidth;
-    clone.style.borderStyle = sourceStyle.borderStyle;
-
-    // D82: #page's own margin - unlike padding/border (D49) - must be
-    // zeroed on the clone, not copied. Boost sets #page a real margin on
-    // some layouts (seen "60px 0 0 0" - space for a sticky/overlapping
-    // navbar); margin lives *outside* the border box, so it shifts where
-    // the clone's content visually starts without moving pageRect (which
-    // is #page's own border box - getBoundingClientRect() never includes
-    // margin) and without the D49 copy touching it (padding/border only).
-    // render()'s coordinate math assumes the clone's content starts at
-    // local (0, 0) inside contentEl (see its docblock derivation) - a
-    // margin-top the clone still renders (margin is copied by the browser
-    // automatically via the still-matching #page id/classes, same as
-    // padding was before D49's fix) breaks that assumption by exactly the
-    // margin amount, in whichever direction(s) the theme sets it. Copying
-    // the margin instead of zeroing it would just relocate the same bug
-    // into the transform math for no benefit (unlike padding, margin
-    // doesn't affect where content reflows *inside* the box, so there is
-    // no reflow-fidelity reason to keep it) - zeroing is the direct fix.
-    // Reproduced live on moodle.example.org (#page margin-top: 60px):
-    // hovering a heading showed the lens sampling content from well above
-    // the actual cursor position; confirmed via the clone's own computed
-    // margin (60px 0 0 0, unzeroed) and a screenshot showing the mismatch,
-    // fixed by the two lines below (verified back to 0px after).
-    clone.style.marginTop = '0';
-    clone.style.marginRight = '0';
-    clone.style.marginBottom = '0';
-    clone.style.marginLeft = '0';
-
-    pageRect = source.getBoundingClientRect();
-    clone.style.width = pageRect.width + 'px';
-    contentEl.replaceChildren(clone);
+    // Players and frames are not copied: an empty box of the same size keeps the layout.
+    const live = withSelf(source, 'iframe, video, audio');
+    let shown = copy;
+    withSelf(copy, 'iframe, video, audio').forEach((el, i) => {
+        const rect = live[i].getBoundingClientRect();
+        const box = document.createElement('div');
+        box.style.cssText = `display:inline-block;width:${rect.width}px;height:${rect.height}px`;
+        if (el === copy) {
+            shown = box;
+        } else {
+            el.replaceWith(box);
+        }
+    });
+    return shown;
 };
 
 /**
- * Coalesce MutationObserver callbacks into at most one re-clone per
- * animation frame, however many mutations fired in between - re-cloning is
- * the one part of this module that does force a layout (appending a whole
- * #page copy), so it must never run on the render() hot path itself.
+ * Copy the current blocks into the lens, and watch them for changes.
  *
+ * @param {Element} page The #page element.
  * @return {void}
  */
-const scheduleRefresh = () => {
-    if (refreshScheduled || !active) {
-        return;
+const buildCopy = (page) => {
+    const copies = blocks.map((source) => {
+        const copy = neutralise(source, source.cloneNode(true));
+        const style = getComputedStyle(source);
+        copy.style.boxSizing = 'border-box';
+        copy.style.width = source.getBoundingClientRect().width + 'px';
+        if (style.display === 'inline') {
+            copy.style.display = 'inline-block';
+        }
+        // A few rows on their own would size their columns differently from the whole table.
+        const cells = (root) => [...(root.matches('td, th') ? [root] : []), ...root.querySelectorAll('td, th')];
+        const widths = cells(source).map((cell) => cell.getBoundingClientRect().width);
+        cells(copy).forEach((cell, i) => {
+            cell.style.boxSizing = 'border-box';
+            cell.style.width = widths[i] + 'px';
+            cell.style.minWidth = widths[i] + 'px';
+        });
+        return copy;
+    });
+    // The mapping in render() measures from the border box, which outer margins are not part of.
+    copies[0].style.marginTop = '0';
+    copies[0].style.marginLeft = '0';
+
+    let content = copies;
+    for (let el = blocks[0] === page ? null : blocks[0].parentElement; el; el = el === page ? null : el.parentElement) {
+        const shell = el.cloneNode(false);
+        ['name', 'action'].forEach((attribute) => shell.removeAttribute(attribute));
+        if (el === blocks[0].parentElement) {
+            // The direct parent keeps its way of laying children out, without its own box.
+            Object.entries({margin: '0', padding: '0', border: '0', position: 'static', transform: 'none',
+                width: blocksRect().width + 'px', height: 'auto', 'min-height': '0', 'max-height': 'none'})
+                .forEach(([name, value]) => shell.style.setProperty(name, value, 'important'));
+        } else {
+            shell.style.setProperty('display', 'contents', 'important');
+        }
+        shell.append(...content);
+        content = [shell];
     }
-    refreshScheduled = true;
-    // Cloning all of #page is expensive: at most twice a second, and rarer the slower it gets,
-    // so that it never takes more than about 5% of the time on a large page.
-    setTimeout(() => {
-        const idle = window.requestIdleCallback || ((run) => run());
-        idle(() => {
-            refreshScheduled = false;
-            if (active && !document.hidden) {
-                const started = performance.now();
-                buildClone();
-                lastCost = performance.now() - started;
-            }
-        }, {timeout: 1000});
-    }, Math.max(500, lastCost * 20));
+    contentEl.replaceChildren(...content);
+
+    observer.disconnect();
+    blocks.forEach((el) => observer.observe(el, {childList: true, subtree: true, attributes: true, characterData: true}));
+    dirty = false;
+    copiedAt = performance.now();
 };
 
 /**
- * Per-frame render loop (requestAnimationFrame while active). Reads
- * #page's current rect and computed `filter` (cheap reads; nothing this
- * module writes beforehand is layout-affecting, so neither read forces
- * extra synchronous layout beyond what the frame needed anyway), then
- * writes exactly two `transform` values and, only when it actually
- * changed, one `filter` value - never `top`/`left`, never anything else,
- * so there is no reflow caused by this loop itself:
- *
- * - lensEl gets translated so its centre sits on the (clamped) target.
- * - contentEl gets translated+scaled so the page point under the target
- *   stays centred in the lens: with the clone's own top-left as the
- *   transform-origin, a page point that is (lx, ly) away from #page's
- *   current top-left must land on the lens's local centre (R, R) after
- *   scaling by `zoom` - solving `zoom * (lx, ly) + (ox, oy) = (R, R)` for
- *   the translate gives `(ox, oy) = (R - zoom*lx, R - zoom*ly)`.
- * - contentEl's `filter` is kept identical to #page's own computed filter,
- *   so Invert Colors/Color Adjustment/Saturation/Blue Light Filter (all
- *   `filter`-based - see D31/D37/D40) stay visually in sync inside the
- *   magnified view even though the clone lost #page's id (see buildClone
- *   docblock) and so can no longer be reached by the `#page`-selector
- *   rules that apply those filters directly.
+ * Per-frame loop: pick the block under the lens, copy it if it changed, and place both.
  *
  * @return {void}
  */
@@ -310,48 +256,58 @@ const render = () => {
         rafId = null;
         return;
     }
-    const source = document.getElementById('page');
-    if (source) {
-        pageRect = source.getBoundingClientRect();
-        const currentFilter = getComputedStyle(source).filter;
-        if (currentFilter !== lastFilter) {
-            contentEl.style.filter = currentFilter;
-            lastFilter = currentFilter;
-        }
-    }
-
-    const {x: cx, y: cy} = clampTarget(targetX, targetY);
-    lensEl.style.transform = `translate(${cx - LENS_RADIUS}px, ${cy - LENS_RADIUS}px)`;
-
-    if (pageRect) {
-        // D50: clamp the sampled point to #page's own box before mapping it
-        // through the zoom transform. The pointer/lens can sit over chrome
-        // that is not part of the clone at all - the course-index drawer,
-        // the navbar, this plugin's own panel - and #page itself shifts
-        // right when that drawer opens (its left edge moves from 0 to the
-        // drawer's width). Unclamped, a pointer left of #page's new left
-        // edge produces a *negative* lx, translating the whole clone far
-        // outside the lens window and leaving it blank (nothing to sample
-        // out there) - reproduced live: opening the course-index drawer and
-        // hovering it showed an empty lens, confirmed via screenshot, not
-        // just the ~150px-off symptom D45/D49 fixed. Clamping to
-        // [0, pageRect.width]/[0, pageRect.height] means hovering chrome
-        // outside #page now shows the nearest frozen edge of real page
-        // content instead of blank space - consistent with this module's
-        // stated scope of magnifying #page content specifically.
-        const lx = Math.max(0, Math.min(pageRect.width, cx - pageRect.left));
-        const ly = Math.max(0, Math.min(pageRect.height, cy - pageRect.top));
-        const ox = LENS_RADIUS - (zoom * lx);
-        const oy = LENS_RADIUS - (zoom * ly);
-        contentEl.style.transform = `translate(${ox}px, ${oy}px) scale(${zoom})`;
-    }
-
     rafId = requestAnimationFrame(render);
+
+    // The lens stays on screen; what it magnifies is the point itself, right up to the edges.
+    const lens = clampTarget(targetX, targetY);
+    lensEl.style.transform = `translate(${lens.x - LENS_RADIUS}px, ${lens.y - LENS_RADIUS}px)`;
+    const cx = Math.max(0, Math.min(window.innerWidth - 1, targetX));
+    const cy = Math.max(0, Math.min(window.innerHeight - 1, targetY));
+
+    const page = document.getElementById('page');
+    if (!page) {
+        return;
+    }
+    // Over the navbar, a drawer or our own panel there is no #page element: keep the last block.
+    // The copy also has an id="page", so membership is tested against the real one.
+    let hit = document.elementsFromPoint(cx, cy).find((el) => page.contains(el));
+    if (!hit && !blocks.length) {
+        hit = page.querySelector('#region-main') || page.firstElementChild;
+    }
+    if (blocks.some((el) => !el.isConnected)) {
+        blocks = [];
+        lastHit = null;
+    }
+    if (hit && hit !== lastHit) {
+        lastHit = hit;
+        const next = blocksFor(hit, page);
+        if (next.length && (next.length !== blocks.length || next.some((el, i) => el !== blocks[i]))) {
+            blocks = next;
+            buildCopy(page);
+        }
+    } else if (blocks.length && dirty && performance.now() - copiedAt > REFRESH_MS) {
+        buildCopy(page);
+    }
+    if (!blocks.length) {
+        return;
+    }
+
+    // The colour filters are not inherited by the copy from where it sits now.
+    const filter = getComputedStyle(page).filter;
+    if (filter !== lastFilter) {
+        contentEl.style.filter = filter;
+        lastFilter = filter;
+    }
+
+    const rect = blocksRect();
+    const lx = Math.max(0, Math.min(rect.width, cx - rect.left));
+    const ly = Math.max(0, Math.min(rect.height, cy - rect.top));
+    contentEl.style.width = rect.width + 'px';
+    contentEl.style.transform = `translate(${LENS_RADIUS - zoom * lx}px, ${LENS_RADIUS - zoom * ly}px) scale(${zoom})`;
 };
 
 /**
- * Start the magnifier: build the lens/clone, wire pointer + keyboard
- * input, watch #page for content changes, and kick off render(). Idempotent.
+ * Start the magnifier. Idempotent.
  *
  * @return {void}
  */
@@ -365,15 +321,8 @@ export const start = () => {
     targetX = window.innerWidth / 2;
     targetY = window.innerHeight / 2;
 
-    // Deliberately NOT `.local-a11y-root` (unlike every other overlay in
-    // this plugin): that class's blanket `filter: none !important` reset
-    // on its own descendants would block the very filter this module
-    // copies onto contentEl in render() above, and its "PANEL OPT-OUT"
-    // purpose (protect the FAB/panel's own readable text/controls from
-    // page-wide typography/cursor effects) doesn't apply here - the lens
-    // has no text and no interactive controls of its own. aria-hidden and
-    // `inert` below cover the "decorative, invisible to a11y tree"
-    // requirement directly, without going through that shared class.
+    // Deliberately not `.local-a11y-root`: that class cancels the filter copied onto contentEl.
+    // aria-hidden and inert make it invisible to assistive technology and to hit testing.
     lensEl = document.createElement('div');
     lensEl.className = 'local-a11y-magnifier';
     lensEl.setAttribute('aria-hidden', 'true');
@@ -384,13 +333,14 @@ export const start = () => {
     lensEl.appendChild(contentEl);
     document.body.appendChild(lensEl);
 
-    buildClone();
-
-    const source = document.getElementById('page');
-    if (source) {
-        observer = new MutationObserver(scheduleRefresh);
-        observer.observe(source, {childList: true, subtree: true, attributes: true, characterData: true});
-    }
+    observer = new MutationObserver(() => {
+        dirty = true;
+    });
+    // Typing changes no DOM node.
+    onInput = () => {
+        dirty = true;
+    };
+    document.addEventListener('input', onInput, true);
 
     onMouseMove = (e) => {
         targetX = e.clientX;
@@ -405,9 +355,7 @@ export const start = () => {
                 return;
             }
             e.preventDefault();
-            // Ask main.js to flip the panel switch off too (settings/
-            // storage/UI all stay in sync) - same self-disable pattern
-            // amd/src/face_navigation.js uses for its own "Stop" button.
+            // Ask main.js to flip the panel switch off too.
             document.dispatchEvent(new CustomEvent('local_a11y/magnifier-disable'));
             return;
         }
@@ -416,35 +364,29 @@ export const start = () => {
             return;
         }
         // e.code, not e.key: with Alt held, macOS reports a different character.
-        switch (e.code) {
-            case 'ArrowUp':
-                e.preventDefault();
+        const actions = {
+            ArrowUp: () => {
                 targetY -= MOVE_STEP;
-                break;
-            case 'ArrowDown':
-                e.preventDefault();
+            },
+            ArrowDown: () => {
                 targetY += MOVE_STEP;
-                break;
-            case 'ArrowLeft':
-                e.preventDefault();
+            },
+            ArrowLeft: () => {
                 targetX -= MOVE_STEP;
-                break;
-            case 'ArrowRight':
-                e.preventDefault();
+            },
+            ArrowRight: () => {
                 targetX += MOVE_STEP;
-                break;
-            case 'Equal':
-            case 'NumpadAdd':
-                e.preventDefault();
-                zoomBy(1);
-                break;
-            case 'Minus':
-            case 'NumpadSubtract':
-                e.preventDefault();
-                zoomBy(-1);
-                break;
-            default:
-                break;
+            },
+            Equal: () => zoomBy(1),
+            NumpadAdd: () => zoomBy(1),
+            Minus: () => zoomBy(-1),
+            NumpadSubtract: () => zoomBy(-1),
+        };
+        if (actions[e.code]) {
+            e.preventDefault();
+            actions[e.code]();
+            targetX = Math.max(0, Math.min(window.innerWidth, targetX));
+            targetY = Math.max(0, Math.min(window.innerHeight, targetY));
         }
     };
     document.addEventListener('keydown', onKeyDown);
@@ -453,9 +395,7 @@ export const start = () => {
 };
 
 /**
- * Stop the magnifier: cancel the render loop, disconnect the observer,
- * remove every listener this module added, and remove the lens. No
- * listener/observer/rAF is left behind. Idempotent.
+ * Stop the magnifier, leaving no listener, observer, frame or element behind. Idempotent.
  *
  * @return {void}
  */
@@ -464,24 +404,21 @@ export const stop = () => {
         return;
     }
     active = false;
-    if (rafId) {
-        cancelAnimationFrame(rafId);
-        rafId = null;
-    }
-    if (observer) {
-        observer.disconnect();
-        observer = null;
-    }
+    cancelAnimationFrame(rafId);
+    rafId = null;
+    observer.disconnect();
+    observer = null;
     window.removeEventListener('mousemove', onMouseMove);
     document.removeEventListener('keydown', onKeyDown);
+    document.removeEventListener('input', onInput, true);
     onMouseMove = null;
     onKeyDown = null;
-    if (lensEl) {
-        lensEl.remove();
-    }
+    onInput = null;
+    lensEl.remove();
     lensEl = null;
     contentEl = null;
-    pageRect = null;
+    blocks = [];
+    lastHit = null;
 };
 
 /**

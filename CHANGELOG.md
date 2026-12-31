@@ -4,6 +4,10 @@ All notable changes to `local_a11y` are documented here.
 
 ## [Unreleased]
 
+### Changed
+
+- The Magnifier copies only the blocks under the pointer instead of the whole page, so its cost no longer grows with the page and forms are not duplicated. It now also reaches the edges of the screen.
+
 ## [1.3.1] - 2026-12-30
 
 ### Fixed
